@@ -13,6 +13,7 @@ import { Calendar as CalendarIcon, HelpCircle } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useCurrency } from "@/hooks/use-currency";
 
 type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO" | "PARANDO...";
 
@@ -37,7 +38,8 @@ export function SystemStatusCard({
   onDateChange,
   periodLabel
 }: SystemStatusCardProps) {
-  
+  const { formatCurrency } = useCurrency();
+
   const getStatusVariant = (
     status: Status
   ): "default" | "destructive" | "secondary" => {
@@ -73,9 +75,9 @@ export function SystemStatusCard({
   const totalTradesLabel = `Total de Trades${periodLabel ? ` (${periodLabel})` : ''}`;
 
   const metrics = [
-    { label: pnlLabel, value: "+$1,250.75", isPositive: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
-    { label: pfLabel, value: "2.13", isPositive: null, tooltip: "Lucro Bruto / Perda Bruta. Um valor > 1 indica lucro." },
-    { label: successRateLabel, value: "68%", isPositive: null, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
+    { label: pnlLabel, value: 1250.75, isCurrency: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
+    { label: pfLabel, value: 2.13, isCurrency: false, tooltip: "Lucro Bruto / Perda Bruta. Um valor > 1 indica lucro." },
+    { label: successRateLabel, value: "68%", isCurrency: false, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
   ];
   
   const performance = {
@@ -84,9 +86,13 @@ export function SystemStatusCard({
       totalTrades: 152
   }
 
-  const getHighlightColor = (pnl: number) => {
-    if (pnl >= 5) return 'text-success';
-    if (pnl < 0) return 'text-destructive';
+  const getHighlightColor = (pnl: number, percentage: number) => {
+    if (Math.abs(pnl) >= 5 && Math.abs(percentage) >= 2.0) {
+      return pnl > 0 ? 'text-success' : 'text-destructive';
+    }
+     if (pnl < 0) {
+      return 'text-destructive';
+    }
     return 'text-foreground';
   }
 
@@ -136,37 +142,42 @@ export function SystemStatusCard({
               </div>
               <p
                 className={`font-headline text-3xl font-bold ${
-                  metric.isPositive === true
-                    ? "text-success"
-                    : metric.isPositive === false
-                    ? "text-destructive"
+                  metric.isCurrency && typeof metric.value === 'number'
+                    ? metric.value >= 0 ? "text-success" : "text-destructive"
                     : ""
                 }`}
               >
-                {metric.value}
+                {metric.isCurrency && typeof metric.value === 'number' ? (
+                  <>
+                    {metric.value >= 0 && '+'}
+                    {formatCurrency(metric.value)}
+                  </>
+                ) : (
+                  metric.value
+                )}
               </p>
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-3 gap-x-4 pt-2 text-xs">
-          <div className="space-y-1">
-            <span className="text-primary">Melhor resultado: <span className="font-code">{performance.bestPair.name}</span></span>
-            <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl))}>
-                +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(2)}%)
+        <div className="grid grid-cols-3 gap-x-4 pt-2 text-sm">
+           <div className="flex flex-col">
+              <span className="text-primary font-body">{performance.bestPair.name}</span>
+               <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
+                   {performance.bestPair.pnl >= 0 ? "+" : ""}{formatCurrency(performance.bestPair.pnl)} ({performance.bestPair.percentage.toFixed(2)}%)
+              </div>
             </div>
-          </div>
-          <div className="space-y-1">
-            <span className="text-primary">Pior resultado: <span className="font-code">{performance.worstPair.name}</span></span>
-             <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl))}>
-                ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(2)}%)
+            <div className="flex flex-col">
+              <span className="text-primary font-body">{performance.worstPair.name}</span>
+              <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
+                  {formatCurrency(performance.worstPair.pnl)} ({performance.worstPair.percentage.toFixed(2)}%)
+              </div>
             </div>
-          </div>
-          <div className="space-y-1">
-            <span className="text-muted-foreground">{totalTradesLabel}:</span>
-            <div className="font-bold text-foreground font-code">
-                {performance.totalTrades}
+            <div className="flex flex-col">
+              <span className="text-muted-foreground font-body">{totalTradesLabel}</span>
+              <div className="font-bold text-foreground font-code">
+                  {performance.totalTrades}
+              </div>
             </div>
-          </div>
         </div>
       </CardContent>
       <CardFooter className="flex flex-col gap-2">
@@ -201,5 +212,3 @@ export function SystemStatusCard({
     </Card>
   );
 }
-
-    

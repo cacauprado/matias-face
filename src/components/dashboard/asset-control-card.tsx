@@ -19,6 +19,7 @@ import type { Asset } from "@/hooks/use-dashboard-state";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from "date-fns";
+import { useCurrency } from "@/hooks/use-currency";
 
 interface AssetControlCardProps {
   assetData: Asset[];
@@ -31,6 +32,7 @@ interface AssetControlCardProps {
 
 export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onAddAsset, onDeleteAsset, periodLabel }: AssetControlCardProps) {
   const [isAddAssetDialogOpen, setIsAddAssetDialogOpen] = useState(false);
+  const { formatCurrency } = useCurrency();
 
   const handleAddAssetClick = () => {
     setIsAddAssetDialogOpen(true);
@@ -129,7 +131,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                       asset.pl24h >= 0 ? "text-success" : "text-destructive"
                     }`}
                   >
-                    {asset.pl24h >= 0 ? "+" : ""}${asset.pl24h.toFixed(2)}
+                    {asset.pl24h >= 0 ? "+" : ""}{formatCurrency(asset.pl24h, { compact: true })}
                   </TableCell>
                   <TableCell className="text-center font-code">
                     {asset.tradesToday}
@@ -165,8 +167,8 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                       min="1"
                     />
                   </TableCell>
-                   <TableCell className="text-right font-code">${asset.exposure.toFixed(2)}</TableCell>
-                  <TableCell className="text-right font-code">${asset.volume.toFixed(2)}</TableCell>
+                   <TableCell className="text-right font-code">{formatCurrency(asset.exposure)}</TableCell>
+                  <TableCell className="text-right font-code">{formatCurrency(asset.volume)}</TableCell>
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"

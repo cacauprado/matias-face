@@ -20,6 +20,7 @@ import {
   TableHead,
 } from "@/components/ui/table";
 import type { Trade } from "@/types/trade";
+import { useCurrency } from "@/hooks/use-currency";
 
 interface SetupDetailsDialogProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export function SetupDetailsDialog({
   onClose,
   trade,
 }: SetupDetailsDialogProps) {
+  const { formatCurrency } = useCurrency();
   if (!trade) return null;
 
   const { setupDetails, pair, time, side, result } = trade;
@@ -80,7 +82,7 @@ export function SetupDetailsDialog({
                     result >= 0 ? "text-success" : "text-destructive"
                     }`}
                 >
-                    {result >= 0 ? "+" : ""}${result.toFixed(2)}
+                    {result >= 0 ? "+" : ""}{formatCurrency(result)}
                 </span>
             </div>
         </div>

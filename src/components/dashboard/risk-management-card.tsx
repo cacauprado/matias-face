@@ -5,17 +5,19 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { HelpCircle, Circle } from "lucide-react";
+import { useCurrency } from "@/hooks/use-currency";
 
 const riskData = {
   dailyDrawdown: { current: 3.5, max: 4.0 }, // 87.5%
   monthlyDrawdown: { current: 8.5, max: 12.0 }, // ~70.8%
-  totalExposure: "$15,430.00",
+  totalExposure: 15430.00,
   openPositions: { current: 2, max: 3 },
   mlStatus: "Ativo",
   consecutiveLosses: { current: 1, max: 3 }
 };
 
 export function RiskManagementCard() {
+  const { formatCurrency } = useCurrency();
   const dailyProgress = (riskData.dailyDrawdown.current / riskData.dailyDrawdown.max) * 100;
   const monthlyProgress = (riskData.monthlyDrawdown.current / riskData.monthlyDrawdown.max) * 100;
 
@@ -115,7 +117,7 @@ export function RiskManagementCard() {
                 </TooltipProvider>
               </div>
             <p className="font-headline text-2xl font-bold">
-              {riskData.totalExposure}
+              {formatCurrency(riskData.totalExposure)}
             </p>
           </div>
           <div className="flex flex-col">

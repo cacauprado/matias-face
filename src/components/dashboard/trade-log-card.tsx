@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SetupDetailsDialog } from "./setup-details-dialog";
 import type { Trade } from "@/types/trade";
+import { useCurrency } from "@/hooks/use-currency";
 
 const tradeLog: Trade[] = [
     { id: 1, time: '2023-10-27 14:30:15', pair: 'BTC/USDT', side: 'Compra', entryPrice: 34100.50, result: 150.25, setup: 'Reversão', setupDetails: { "setup_name": "Reversão", "rsi_cross_level": 30, "atr_stop_multiplier": 1.5, "volume_ratio_min": 1.1, "risk_per_trade_pct": 0.75 } },
@@ -34,6 +35,7 @@ const tradeLog: Trade[] = [
 
 export function TradeLogCard() {
   const [selectedTrade, setSelectedTrade] = useState<Trade | null>(null);
+  const { formatCurrency } = useCurrency();
 
   const handleOpenDialog = (trade: Trade) => {
     setSelectedTrade(trade);
@@ -58,7 +60,7 @@ export function TradeLogCard() {
                 <TableHead>Par</TableHead>
                 <TableHead>Lado</TableHead>
                 <TableHead className="text-right">Preço Entrada</TableHead>
-                <TableHead className="text-right">Resultado ($)</TableHead>
+                <TableHead className="text-right">Resultado</TableHead>
                 <TableHead className="text-center">Setup</TableHead>
               </TableRow>
             </TableHeader>
@@ -66,7 +68,7 @@ export function TradeLogCard() {
               {tradeLog.map((trade) => (
                 <TableRow key={trade.id}>
                   <TableCell className="font-code text-muted-foreground">
-                    {trade.time}
+                    {trade.time} (UTC)
                   </TableCell>
                   <TableCell className="font-medium font-code">{trade.pair}</TableCell>
                   <TableCell>
@@ -82,14 +84,14 @@ export function TradeLogCard() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right font-code">
-                    {trade.entryPrice.toFixed(2)}
+                    {formatCurrency(trade.entryPrice, { maximumFractionDigits: 4 })}
                   </TableCell>
                   <TableCell
                     className={`text-right font-code ${
                       trade.result >= 0 ? "text-success" : "text-destructive"
                     }`}
                   >
-                    {trade.result >= 0 ? "+" : ""}{trade.result.toFixed(2)}
+                    {trade.result >= 0 ? "+" : ""}{formatCurrency(trade.result)}
                   </TableCell>
                   <TableCell className="text-center">
                     <Button variant="link" className="font-code p-0 h-auto" onClick={() => handleOpenDialog(trade)}>
