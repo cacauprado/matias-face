@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -35,14 +36,8 @@ export const useConfigStatus = () => {
   const versionRef = useRef<string | null>(null);
   const appliedAtTsRef = useRef<number | null>(null);
 
-  const localTimeSuffix = useMemo(() => {
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-      return tz.toLowerCase().includes("utc") ? "UTC" : "local";
-    } catch {
-      return "UTC";
-    }
-  }, []);
+  // Sempre usar UTC para consistência
+  const localTimeSuffix = "UTC";
 
   // ---- poll de CONFIG (lento) ----
   const pollConfig = useCallback(async () => {

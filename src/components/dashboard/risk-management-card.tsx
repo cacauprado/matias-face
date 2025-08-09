@@ -4,7 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { HelpCircle } from "lucide-react";
+import { HelpCircle, Circle } from "lucide-react";
 
 const riskData = {
   dailyDrawdown: { current: 3.5, max: 4.0 }, // 87.5%
@@ -12,7 +12,7 @@ const riskData = {
   totalExposure: "$15,430.00",
   openPositions: { current: 2, max: 3 },
   mlStatus: "Ativo",
-  consecutiveLosses: { current: 0, max: 3 }
+  consecutiveLosses: { current: 1, max: 3 }
 };
 
 export function RiskManagementCard() {
@@ -24,7 +24,7 @@ export function RiskManagementCard() {
       return "bg-destructive";
     }
     if (progress >= 70) {
-      return "bg-yellow-500"; // warning
+      return "bg-yellow-500";
     }
     return "bg-primary";
   };
@@ -41,7 +41,14 @@ export function RiskManagementCard() {
                 <Badge variant={riskData.mlStatus === "Ativo" ? "default" : "secondary"}>{riskData.mlStatus}</Badge>
             </div>
             <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Perdas Consecutivas</span>
+                <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground">Perdas Consecutivas</span>
+                    <div className="flex items-center gap-1">
+                        {Array.from({ length: riskData.consecutiveLosses.max }).map((_, i) => (
+                        <Circle key={i} className={`h-3 w-3 ${i < riskData.consecutiveLosses.current ? 'fill-destructive text-destructive' : 'fill-muted/30 text-muted/30'}`} />
+                        ))}
+                    </div>
+                </div>
                 <span className="text-sm font-code">
                     {riskData.consecutiveLosses.current}/{riskData.consecutiveLosses.max}
                     <span className="text-muted-foreground"> (cooldown em {riskData.consecutiveLosses.max})</span>

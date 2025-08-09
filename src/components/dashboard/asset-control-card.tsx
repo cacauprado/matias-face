@@ -17,6 +17,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { AddAssetDialog } from "./add-asset-dialog";
 import type { Asset } from "@/hooks/use-dashboard-state";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { format } from "date-fns";
 
 interface AssetControlCardProps {
   assetData: Asset[];
@@ -60,6 +62,33 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
 
   const plHeader = `P&L${periodLabel ? ` (${periodLabel})` : ''}`;
   const tradesHeader = `Trades${periodLabel ? ` (${periodLabel})` : ''}`;
+  
+  const renderStatus = (asset: Asset) => {
+    const badge = (
+        <Badge variant={getStatusBadgeVariant(asset.status)}>
+            {asset.status}
+            {asset.status === 'COOLDOWN' && asset.cooldownTime ? ` (${asset.cooldownTime}s)` : ''}
+        </Badge>
+    );
+
+    if (asset.status === 'COOLDOWN' && asset.cooldownEndDate) {
+      return (
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>{badge}</TooltipTrigger>
+            <TooltipContent>
+              <p className="font-semibold">{asset.cooldownReason}</p>
+              <p className="text-muted-foreground">
+                Bloqueado até {format(asset.cooldownEndDate, "dd/MM/yyyy 'às' HH:mm:ss")} (UTC)
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      );
+    }
+    
+    return badge;
+  }
 
   return (
     <>
@@ -93,10 +122,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                 <TableRow key={asset.id}>
                   <TableCell className="font-medium font-code">{asset.pair}</TableCell>
                   <TableCell>
-                    <Badge variant={getStatusBadgeVariant(asset.status)}>
-                      {asset.status}
-                      {asset.status === 'COOLDOWN' && asset.cooldownTime ? ` (${asset.cooldownTime}s)` : ''}
-                    </Badge>
+                    {renderStatus(asset)}
                   </TableCell>
                   <TableCell
                     className={`text-right font-code ${

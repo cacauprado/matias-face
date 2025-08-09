@@ -12,6 +12,8 @@ export interface Asset {
   pair: string;
   status: AssetStatus;
   cooldownTime?: number;
+  cooldownReason?: string;
+  cooldownEndDate?: Date;
   pl24h: number;
   tradesToday: number;
   active: boolean;
@@ -39,6 +41,8 @@ const initialAssets: Asset[] = [
     pair: "ETH/USDT",
     status: 'COOLDOWN',
     cooldownTime: 120,
+    cooldownReason: '3 perdas consecutivas',
+    cooldownEndDate: new Date(Date.now() + 120 * 1000),
     pl24h: -35.5,
     tradesToday: 2,
     active: false,
