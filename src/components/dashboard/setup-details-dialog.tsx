@@ -44,7 +44,7 @@ export function SetupDetailsDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-headline">
-            Detalhes do Trade: {setupDetails.setup_name}
+            Detalhes do Trade: {trade.setup}
           </DialogTitle>
           <DialogDescription>
             Snapshot dos parâmetros exatos no momento da execução do trade.
