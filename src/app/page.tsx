@@ -54,6 +54,7 @@ export default function Home() {
     getPeriodLabel,
   } = useDashboardState();
   
+  const periodLabel = getPeriodLabel();
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -68,7 +69,7 @@ export default function Home() {
             onPauseToggle={handlePauseToggle}
             onGranularityChange={onGranularityChange}
             onDateChange={handleDateChange}
-            periodLabel={getPeriodLabel()}
+            periodLabel={periodLabel}
           />
           <RiskManagementCard />
           <AssetControlCard 
@@ -77,7 +78,7 @@ export default function Home() {
             onInputChange={onInputChange}
             onAddAsset={onAddAsset}
             onDeleteAsset={onDeleteAsset}
-            periodLabel={getPeriodLabel()}
+            periodLabel={periodLabel}
           />
           <TradeLogCard />
         </div>
@@ -147,3 +148,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

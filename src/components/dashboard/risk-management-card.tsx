@@ -54,8 +54,8 @@ export function RiskManagementCard() {
               </TooltipProvider>
             </Label>
             <span className="text-sm font-code text-muted-foreground">
-              {riskData.dailyDrawdown.current.toFixed(1)}% /{" "}
-              {riskData.dailyDrawdown.max.toFixed(1)}%
+              {riskData.dailyDrawdown.current.toFixed(2)}% /{" "}
+              {riskData.dailyDrawdown.max.toFixed(2)}%
             </span>
           </div>
           <Progress id="dd-daily" value={dailyProgress} />
@@ -76,15 +76,27 @@ export function RiskManagementCard() {
               </TooltipProvider>
             </Label>
             <span className="text-sm font-code text-muted-foreground">
-              {riskData.monthlyDrawdown.current.toFixed(1)}% /{" "}
-              {riskData.monthlyDrawdown.max.toFixed(1)}%
+              {riskData.monthlyDrawdown.current.toFixed(2)}% /{" "}
+              {riskData.monthlyDrawdown.max.toFixed(2)}%
             </span>
           </div>
           <Progress id="dd-monthly" value={monthlyProgress} />
         </div>
         <div className="grid grid-cols-2 gap-4 pt-2">
           <div className="flex flex-col">
-            <p className="text-sm text-muted-foreground">Exposição Total Atual</p>
+            <div className="text-sm text-muted-foreground flex items-center gap-1.5">
+                Exposição Total Atual
+                 <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <HelpCircle className="h-4 w-4 cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Posições abertas + reservas de ordens / Patrimônio.</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+              </div>
             <p className="font-headline text-2xl font-bold">
               {riskData.totalExposure}
             </p>
@@ -104,3 +116,5 @@ export function RiskManagementCard() {
     </Card>
   );
 }
+
+    

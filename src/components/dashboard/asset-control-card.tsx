@@ -39,7 +39,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
   }
 
   const handleAddAssetAndCloseDialog = (pair: string) => {
-    if(!assetData.find(asset => asset.id === pair)){
+    if(!assetData.find(asset => asset.pair === pair)){
         onAddAsset(pair);
     }
     setIsAddAssetDialogOpen(false);
@@ -75,13 +75,13 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
               <TableRow>
                 <TableHead>Par</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">P&L</TableHead>
-                <TableHead className="text-center">Trades</TableHead>
+                <TableHead className="text-right">P&L ({periodLabel})</TableHead>
+                <TableHead className="text-center">Trades ({periodLabel})</TableHead>
                 <TableHead className="text-center">Ativar/Pausar</TableHead>
                 <TableHead>Risco por Trade (%)</TableHead>
                 <TableHead>Máximo de Trades/Dia</TableHead>
                 <TableHead className="text-right">Exposição Atual</TableHead>
-                <TableHead className="text-right">Volume</TableHead>
+                <TableHead className="text-right">Volume ({periodLabel})</TableHead>
                 <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
@@ -109,6 +109,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                     <Switch
                       checked={asset.active}
                       onCheckedChange={(checked) => onSwitchChange(asset.id, checked)}
+                      disabled={asset.status === 'COOLDOWN'}
                       aria-label={`Ativar/Pausar ${asset.pair}`}
                     />
                   </TableCell>
@@ -163,3 +164,5 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
     </>
   );
 }
+
+    

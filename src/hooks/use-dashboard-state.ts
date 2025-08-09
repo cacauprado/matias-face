@@ -92,6 +92,35 @@ export function useDashboardState() {
   const [assetToDeleteId, setAssetToDeleteId] = useState<string | null>(null);
   const [openPositionsWarningDialogOpen, setOpenPositionsWarningDialogOpen] = useState(false);
 
+    useEffect(() => {
+    const cooldownIntervals = new Map<string, NodeJS.Timeout>();
+
+    assetData.forEach(asset => {
+      if (asset.status === 'COOLDOWN' && asset.cooldownTime && asset.cooldownTime > 0) {
+        const intervalId = setInterval(() => {
+          setAssetData(prevData =>
+            prevData.map(a => {
+              if (a.id === asset.id && a.status === 'COOLDOWN' && a.cooldownTime) {
+                const newTime = a.cooldownTime - 1;
+                if (newTime <= 0) {
+                  // When cooldown ends, change status to 'PAUSADO' but keep it inactive
+                  return { ...a, cooldownTime: 0, status: 'PAUSADO' };
+                }
+                return { ...a, cooldownTime: newTime };
+              }
+              return a;
+            })
+          );
+        }, 1000);
+        cooldownIntervals.set(asset.id, intervalId);
+      }
+    });
+
+    return () => {
+      cooldownIntervals.forEach(intervalId => clearInterval(intervalId));
+    };
+  }, [assetData]);
+
   useEffect(() => {
     const allPaused = assetData.every(asset => !asset.active);
     if (allPaused && status !== "PAUSADO - DDL") {
@@ -233,7 +262,7 @@ export function useDashboardState() {
 
     setAssetData((prev) =>
       prev.map((asset) =>
-        asset.id === id ? { ...asset, [field]: isNaN(numValue) ? 0 : numValue } : asset
+        asset.id === id ? { ...asset, [field]: isNaN(numValue) ? "" : numValue } : asset
       )
     );
   };
@@ -339,3 +368,5 @@ export function useDashboardState() {
     getPeriodLabel,
   };
 }
+
+    
