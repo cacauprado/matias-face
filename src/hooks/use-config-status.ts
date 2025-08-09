@@ -31,6 +31,22 @@ export const useConfigStatus = () => {
   const [lastUpdated, setLastUpdated] = useState<string>('--:--:--');
   const [isConnected, setIsConnected] = useState(true);
   const [errorCount, setErrorCount] = useState(0);
+  const [localTimeSuffix, setLocalTimeSuffix] = useState('...'); // Start with a neutral value
+
+  // This useEffect will run only on the client, after hydration
+  useEffect(() => {
+    try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (timezone.toLowerCase() === 'utc') {
+        setLocalTimeSuffix('UTC');
+      } else {
+        setLocalTimeSuffix('local');
+      }
+    } catch (e) {
+      setLocalTimeSuffix('UTC'); // Fallback
+    }
+  }, []);
+
 
   const getLocalTime = (date: Date) => {
     try {
@@ -66,7 +82,7 @@ export const useConfigStatus = () => {
     return () => clearInterval(intervalId);
   }, []);
 
-  const appliedAtLabel = appliedAt ? appliedAt.includes('UTC') ? `aplicada às ${appliedAt}` : `aplicada às ${appliedAt} (local)` : '';
+  const appliedAtLabel = appliedAt ? appliedAt.includes('UTC') ? `aplicada às ${appliedAt}` : `aplicada às ${appliedAt} (${localTimeSuffix})` : '';
 
-  return { version, appliedAt: appliedAtLabel, lastUpdated, isConnected, errorCount };
+  return { version, appliedAt: appliedAtLabel, lastUpdated, isConnected, errorCount, localTimeSuffix };
 };

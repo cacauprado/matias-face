@@ -8,18 +8,7 @@ import { useConfigStatus } from "@/hooks/use-config-status";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function Header() {
-  const { version, appliedAt, lastUpdated, isConnected } = useConfigStatus();
-
-  const getLocalTimeSuffix = () => {
-    try {
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (timezone.toLowerCase() === 'utc') return 'UTC';
-      // Para simplicidade, não exibimos o nome completo, mas confirmamos que não é UTC.
-      return 'local'; 
-    } catch(e) {
-      return 'UTC';
-    }
-  }
+  const { version, appliedAt, lastUpdated, isConnected, localTimeSuffix } = useConfigStatus();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -44,7 +33,7 @@ export function Header() {
         <div className="flex items-center gap-4">
            <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Circle className={`h-2.5 w-2.5 transition-colors ${isConnected ? 'fill-success' : 'fill-muted'}`} />
-                <span>Última atualização: {lastUpdated} ({getLocalTimeSuffix()})</span>
+                <span>Última atualização: {lastUpdated} ({localTimeSuffix})</span>
             </div>
           <Button variant="ghost" size="icon">
             <Power className="h-5 w-5" />
