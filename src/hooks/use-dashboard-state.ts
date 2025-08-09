@@ -68,7 +68,7 @@ const initialAssets: Asset[] = [
     active: false,
     risk: 0.5,
     maxTrades: 20,
-    exposure: 125,
+    exposure: 0,
     volume: 40000,
   },
 ];
@@ -90,6 +90,7 @@ export function useDashboardState() {
   const [pendingAssetId, setPendingAssetId] = useState<string | null>(null);
   const [deleteAssetDialogOpen, setDeleteAssetDialogOpen] = useState(false);
   const [assetToDeleteId, setAssetToDeleteId] = useState<string | null>(null);
+  const [openPositionsWarningDialogOpen, setOpenPositionsWarningDialogOpen] = useState(false);
 
   useEffect(() => {
     const allPaused = assetData.every(asset => !asset.active);
@@ -261,8 +262,15 @@ export function useDashboardState() {
   };
 
   const handleDeleteAsset = (id: string) => {
+    const asset = assetData.find((a) => a.id === id);
+    if (!asset) return;
+
     setAssetToDeleteId(id);
-    setDeleteAssetDialogOpen(true);
+    if (asset.exposure > 0) {
+      setOpenPositionsWarningDialogOpen(true);
+    } else {
+      setDeleteAssetDialogOpen(true);
+    }
   };
 
   const handleConfirmDeleteAsset = () => {
@@ -277,6 +285,19 @@ export function useDashboardState() {
     setDeleteAssetDialogOpen(false);
     setAssetToDeleteId(null);
   };
+  
+  const handleConfirmClosePositions = () => {
+    // Here you would typically call a service to close positions on the exchange.
+    // For this mock, we will just proceed with deletion.
+    console.log(`Closing positions and deleting asset ${assetToDeleteId}`);
+    handleConfirmDeleteAsset();
+    setOpenPositionsWarningDialogOpen(false);
+  }
+
+  const handleCancelClosePositions = () => {
+    setOpenPositionsWarningDialogOpen(false);
+    setAssetToDeleteId(null);
+  }
 
   const handleDateChange = (newDate: DateRange | undefined) => {
     setDate(newDate);
@@ -295,9 +316,11 @@ export function useDashboardState() {
     dialogOpen,
     assetLimitDialogOpen,
     deleteAssetDialogOpen,
+    openPositionsWarningDialogOpen,
     setDialogOpen,
     setAssetLimitDialogOpen,
     setDeleteAssetDialogOpen,
+    setOpenPositionsWarningDialogOpen,
     handlePauseToggle,
     onGranularityChange: setGranularity,
     handleDateChange,
@@ -311,6 +334,8 @@ export function useDashboardState() {
     handleCancelAssetLimit,
     handleConfirmDeleteAsset,
     handleCancelDeleteAsset,
+    handleConfirmClosePositions,
+    handleCancelClosePositions,
     getPeriodLabel,
   };
 }

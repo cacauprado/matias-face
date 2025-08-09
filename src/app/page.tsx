@@ -31,8 +31,11 @@ export default function Home() {
     dialogOpen,
     assetLimitDialogOpen,
     deleteAssetDialogOpen,
+    openPositionsWarningDialogOpen,
     setDialogOpen,
     setAssetLimitDialogOpen,
+    setDeleteAssetDialogOpen,
+    setOpenPositionsWarningDialogOpen,
     handlePauseToggle,
     onGranularityChange,
     handleDateChange,
@@ -46,6 +49,8 @@ export default function Home() {
     handleCancelAssetLimit,
     handleConfirmDeleteAsset,
     handleCancelDeleteAsset,
+    handleConfirmClosePositions,
+    handleCancelClosePositions,
     getPeriodLabel,
   } = useDashboardState();
   
@@ -107,7 +112,7 @@ export default function Home() {
             </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <AlertDialog open={deleteAssetDialogOpen} onOpenChange={handleCancelDeleteAsset}>
+      <AlertDialog open={deleteAssetDialogOpen} onOpenChange={setDeleteAssetDialogOpen}>
         <AlertDialogContent>
             <AlertDialogHeader>
                 <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
@@ -119,6 +124,22 @@ export default function Home() {
                 <AlertDialogCancel onClick={handleCancelDeleteAsset}>Cancelar</AlertDialogCancel>
                 <AlertDialogAction onClick={handleConfirmDeleteAsset} className={cn(buttonVariants({ variant: "destructive" }))}>
                     Excluir
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={openPositionsWarningDialogOpen} onOpenChange={setOpenPositionsWarningDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Cuidado!</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Ainda há operações abertas para esse par. Deseja fechar as operações e remover o par?
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={handleCancelClosePositions}>Manter par</AlertDialogCancel>
+                <AlertDialogAction onClick={handleConfirmClosePositions} className={cn(buttonVariants({ variant: "destructive" }))}>
+                    Fechar operações e remover
                 </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>
