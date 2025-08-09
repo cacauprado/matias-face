@@ -17,6 +17,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO" | "PARANDO...";
 
@@ -44,7 +46,7 @@ const initialAssets = [
     pair: "SOL/USDT",
     pl24h: 88.0,
     tradesToday: 7,
-    active: false,
+    active: true,
     risk: 1.0,
     maxTrades: 15,
   },
@@ -71,6 +73,9 @@ export default function Home() {
   const [assetData, setAssetData] = useState(initialAssets);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+
+  const [assetLimitDialogOpen, setAssetLimitDialogOpen] = useState(false);
+  const [pendingAssetId, setPendingAssetId] = useState<string | null>(null);
 
   useEffect(() => {
     const allPaused = assetData.every(asset => !asset.active);
@@ -112,26 +117,46 @@ export default function Home() {
     setIsPaused(checked);
   };
   
+  const activateAsset = (id: string) => {
+    setAssetData((prev) =>
+      prev.map((asset) => (asset.id === id ? { ...asset, active: true } : asset))
+    );
+  };
+
   const handleSwitchChange = (id: string, checked: boolean) => {
-    if (isPaused && checked) {
+    if (!checked) {
+        setAssetData((prev) =>
+          prev.map((asset) => (asset.id === id ? { ...asset, active: false } : asset))
+        );
+        return;
+    }
+
+    if (isPaused) {
         setSelectedAssetId(id);
         setDialogOpen(true);
+        return;
+    }
+
+    const activeAssetsCount = assetData.filter(asset => asset.active).length;
+    if (activeAssetsCount >= 4) {
+        setPendingAssetId(id);
+        setAssetLimitDialogOpen(true);
     } else {
-        setAssetData((prev) =>
-          prev.map((asset) => (asset.id === id ? { ...asset, active: checked } : asset))
-        );
+        activateAsset(id);
     }
   };
 
   const handleConfirmActivate = () => {
     if (selectedAssetId) {
-        setAssetData((prev) =>
-          prev.map((asset) =>
-            asset.id === selectedAssetId ? { ...asset, active: true } : asset
-          )
-        );
-        setIsPaused(false); 
-        setStatus("OPERANDO");
+        const activeAssetsCount = assetData.filter(asset => asset.active).length;
+        if (activeAssetsCount >= 4) {
+            setPendingAssetId(selectedAssetId);
+            setAssetLimitDialogOpen(true);
+        } else {
+            activateAsset(selectedAssetId);
+            setIsPaused(false); 
+            setStatus("OPERANDO");
+        }
     }
     setDialogOpen(false);
     setSelectedAssetId(null);
@@ -140,6 +165,23 @@ export default function Home() {
   const handleCancelActivate = () => {
     setDialogOpen(false);
     setSelectedAssetId(null);
+  };
+
+  const handleConfirmAssetLimit = () => {
+    if (pendingAssetId) {
+        activateAsset(pendingAssetId);
+        if (isPaused) {
+            setIsPaused(false);
+            setStatus("OPERANDO");
+        }
+    }
+    setAssetLimitDialogOpen(false);
+    setPendingAssetId(null);
+  };
+
+  const handleCancelAssetLimit = () => {
+    setAssetLimitDialogOpen(false);
+    setPendingAssetId(null);
   };
 
   const handleInputChange = (
@@ -165,7 +207,14 @@ export default function Home() {
       risk: 1.0,
       maxTrades: 10,
     };
-    setAssetData(prev => [...prev, newAsset]);
+    const activeAssetsCount = assetData.filter(asset => asset.active).length;
+    if (activeAssetsCount >= 4) {
+        setPendingAssetId(newAsset.id);
+        setAssetData(prev => [...prev, {...newAsset, active: false}]);
+        setAssetLimitDialogOpen(true);
+    } else {
+        setAssetData(prev => [...prev, newAsset]);
+    }
   };
 
   return (
@@ -204,6 +253,22 @@ export default function Home() {
             <AlertDialogCancel onClick={handleCancelActivate}>Cancelar</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmActivate}>Sim</AlertDialogAction>
           </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={assetLimitDialogOpen} onOpenChange={setAssetLimitDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Aviso de Limite de Ativos</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Ter mais de 4 pares trabalhando de forma simultânea pode diminuir a taxa de sucesso das operações.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={handleCancelAssetLimit}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleConfirmAssetLimit} className={cn(buttonVariants({ variant: "destructive" }))}>
+                    Continuar
+                </AlertDialogAction>
+            </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
