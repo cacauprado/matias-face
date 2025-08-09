@@ -17,7 +17,8 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
         fontWeight="bold"
         fill="currentColor"
       >
-        Automatias
+        Automati
+        <tspan fill="#00C2FF">ias</tspan>
       </text>
     </svg>
   );
