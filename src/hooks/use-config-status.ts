@@ -1,111 +1,83 @@
-
 "use client";
 
-import { useState, useEffect } from 'react';
-import { format } from 'date-fns';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { format } from "date-fns";
 
 interface ConfigStatus {
-  version: string;
-  appliedAt: string;
-  appliedAtDate: Date;
+  version: string;          // ex.: "v51"
+  appliedAtDate: Date;      // quando essa versão foi aplicada
 }
 
-// Mock service call - in a real app, this would be a single object from the backend
-let currentConfig = {
-  version: `v${Math.floor(Math.random() * 5) + 48}`,
-  appliedAtDate: new Date()
-};
-
+// --- mock (troca a versão raramente) ---
+let currentConfig = { version: `v${Math.floor(Math.random() * 5) + 48}`, appliedAtDate: new Date() };
 const fetchConfigStatus = async (): Promise<ConfigStatus> => {
-  // Simulate network latency
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  // Simulate that the config only changes occasionally
-  if (Math.random() > 0.95) { 
-    console.log("Configuration version changed!");
-    currentConfig = {
-      version: `v${Math.floor(Math.random() * 5) + 48}`,
-      appliedAtDate: new Date()
-    };
-  }
-  
-  const now = new Date();
-  const mockAppliedAt = format(currentConfig.appliedAtDate, 'HH:mm:ss');
-
-  return { version: currentConfig.version, appliedAt: mockAppliedAt, appliedAtDate: currentConfig.appliedAtDate };
+  await new Promise(r => setTimeout(r, 300));
+  if (Math.random() > 0.95) currentConfig = { version: `v${Math.floor(Math.random() * 5) + 48}`, appliedAtDate: new Date() };
+  return { version: currentConfig.version, appliedAtDate: currentConfig.appliedAtDate };
 };
+// ---------------------------------------
 
+const fmtLocal = (d: Date) => format(d, "HH:mm:ss");
 
 export const useConfigStatus = () => {
   const [version, setVersion] = useState<string | null>(null);
-  const [appliedAt, setAppliedAt] = useState<string | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<string>('--:--:--');
+  const [appliedAt, setAppliedAt] = useState<string | null>(null);      // string pronta pra render
+  const [lastUpdated, setLastUpdated] = useState<string>("--:--:--");   // heartbeat
   const [isConnected, setIsConnected] = useState(true);
   const [errorCount, setErrorCount] = useState(0);
-  const [localTimeSuffix, setLocalTimeSuffix] = useState('...'); // Start with a neutral value
 
-  // This useEffect will run only on the client, after hydration
-  useEffect(() => {
+  // guarda a última versão já aplicada para comparar sem disparar renders
+  const versionRef = useRef<string | null>(null);
+
+  const localTimeSuffix = useMemo(() => {
     try {
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (timezone.toLowerCase() === 'utc') {
-        setLocalTimeSuffix('UTC');
-      } else {
-        setLocalTimeSuffix('local');
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      return tz.toLowerCase().includes("utc") ? "UTC" : "local";
+    } catch {
+      return "UTC";
+    }
+  }, []);
+
+  const refresh = async () => {
+    try {
+      const data = await fetchConfigStatus();
+
+      // heartbeat SEM tocar na versão/appliedAt
+      setLastUpdated(fmtLocal(new Date()));
+      setIsConnected(true);
+      setErrorCount(0);
+
+      // só atualiza versão/appliedAt se a versão mudou
+      if (versionRef.current !== data.version) {
+        versionRef.current = data.version;
+        setVersion(data.version);
+        setAppliedAt(fmtLocal(data.appliedAtDate));
       }
     } catch (e) {
-      setLocalTimeSuffix('UTC'); // Fallback
+      setIsConnected(false);
+      setErrorCount((n) => n + 1);
     }
-  }, []);
-
-
-  const getLocalTime = (date: Date) => {
-    try {
-        // Tenta obter o fuso horário local e formatar
-        return format(date, 'HH:mm:ss');
-    } catch (e) {
-        // Fallback para UTC se houver erro
-        return `${format(date, 'HH:mm:ss')} UTC`;
-    }
-  }
+  };
 
   useEffect(() => {
-    const updateStatus = () => {
-      fetchConfigStatus()
-        .then(data => {
-          // Only update version and appliedAt if the version has changed
-          setVersion(prevVersion => {
-            if (prevVersion !== data.version) {
-              setAppliedAt(getLocalTime(data.appliedAtDate));
-              return data.version;
-            }
-            return prevVersion;
-          });
-          
-          setLastUpdated(getLocalTime(new Date()));
-          setIsConnected(true);
-          setErrorCount(0);
-        })
-        .catch(err => {
-          console.error("Failed to fetch config status:", err);
-          setIsConnected(false);
-          setErrorCount(prev => prev + 1);
-        });
-    };
-    
-    // Initial fetch
-    fetchConfigStatus().then(data => {
-        setVersion(data.version);
-        setAppliedAt(getLocalTime(data.appliedAtDate));
-        setLastUpdated(getLocalTime(new Date()));
-    });
-
-    const intervalId = setInterval(updateStatus, 15000); // Poll every 15 seconds
-
-    return () => clearInterval(intervalId);
+    // primeira carga
+    refresh();
+    const id = setInterval(refresh, 15000);
+    return () => clearInterval(id);
   }, []);
 
-  const appliedAtLabel = appliedAt ? `aplicada às ${appliedAt} (${localTimeSuffix})` : '';
+  const appliedAtLabel =
+    version && appliedAt ? `Config ${version}` : "";
 
-  return { version, appliedAt: appliedAtLabel, lastUpdated, isConnected, errorCount, localTimeSuffix };
+  const appliedAtFullLabel = 
+    version && appliedAt ? `Config ${version} • aplicada às ${appliedAt} (${localTimeSuffix})` : null;
+
+  return { 
+    version, 
+    appliedAt: appliedAtFullLabel, 
+    lastUpdated, 
+    isConnected, 
+    errorCount, 
+    localTimeSuffix 
+  };
 };

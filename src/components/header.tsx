@@ -8,7 +8,7 @@ import { useConfigStatus } from "@/hooks/use-config-status";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function Header() {
-  const { version, appliedAt, lastUpdated, isConnected, localTimeSuffix } = useConfigStatus();
+  const { appliedAt, lastUpdated, isConnected, localTimeSuffix } = useConfigStatus();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -16,11 +16,11 @@ export function Header() {
         <div className="flex items-center gap-4">
           <Logo className="h-6 w-auto text-primary" />
           <div className="hidden md:flex items-center gap-2 text-sm text-muted-foreground">
-            {version ? (
+            {appliedAt ? (
               <>
-                <span>Config {version}</span>
+                <span>{appliedAt.split('•')[0]}</span>
                 <span className="h-1 w-1 rounded-full bg-muted-foreground"></span>
-                <span>{appliedAt}</span>
+                <span>{appliedAt.split('•')[1]}</span>
               </>
             ) : (
                 <div className="flex items-center gap-2">
