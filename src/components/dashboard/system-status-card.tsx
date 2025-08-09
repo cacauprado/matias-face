@@ -129,6 +129,16 @@ export function SystemStatusCard({
             </div>
           ))}
         </div>
+        <div className="flex justify-between text-xs text-muted-foreground pt-2">
+          <div>
+            <span>Melhor par: </span>
+            <span className="font-bold font-code text-success">SOL/USDT</span>
+          </div>
+          <div>
+            <span>Total de Trades: </span>
+            <span className="font-bold font-code">152</span>
+          </div>
+        </div>
       </CardContent>
       <CardFooter className="flex-wrap gap-2 justify-center">
           <Tabs value={granularity} onValueChange={onGranularityChange}>
