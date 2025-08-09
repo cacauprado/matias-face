@@ -9,10 +9,10 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { format } from "date-fns";
 import { Calendar as CalendarIcon, HelpCircle } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO" | "PARANDO...";
 
@@ -35,7 +35,6 @@ export function SystemStatusCard({
   onPauseToggle,
   onGranularityChange,
   onDateChange,
-  periodLabel,
 }: SystemStatusCardProps) {
   
   const getStatusVariant = (
@@ -132,50 +131,33 @@ export function SystemStatusCard({
         </div>
       </CardContent>
       <CardFooter className="flex-wrap gap-2 justify-center">
-        <Tabs value={granularity} onValueChange={onGranularityChange} className="flex-shrink-0">
-          <TabsList>
-            <TabsTrigger value="12h">12h</TabsTrigger>
-            <TabsTrigger value="24h">24h</TabsTrigger>
-            <TabsTrigger value="7d">7d</TabsTrigger>
-            <TabsTrigger value="15d">15d</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              id="date"
-              variant={"outline"}
-              className={`w-[260px] justify-start text-left font-normal ${
-                !date && "text-muted-foreground"
-              }`}
-            >
-              <CalendarIcon className="mr-2 h-4 w-4" />
-              {date?.from ? (
-                date.to ? (
-                  <>
-                    {format(date.from, "LLL dd, y")} -{" "}
-                    {format(date.to, "LLL dd, y")}
-                  </>
-                ) : (
-                  format(date.from, "LLL dd, y")
-                )
-              ) : (
-                <span>Personalizado</span>
-              )}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="end">
-            <Calendar
-              initialFocus
-              mode="range"
-              defaultMonth={date?.from}
-              selected={date}
-              onSelect={onDateChange}
-              numberOfMonths={2}
-              disabled={(day) => day > new Date()}
-            />
-          </PopoverContent>
-        </Popover>
+          <Tabs value={granularity} onValueChange={onGranularityChange}>
+            <TabsList>
+                <TabsTrigger value="12h">12h</TabsTrigger>
+                <TabsTrigger value="24h">24h</TabsTrigger>
+                <TabsTrigger value="7d">7d</TabsTrigger>
+                <TabsTrigger value="15d">15d</TabsTrigger>
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <TabsTrigger value="custom" className={cn(granularity === 'custom' && 'bg-background text-foreground shadow-sm')}>
+                            <CalendarIcon className="h-4 w-4" />
+                            <span className="sr-only">Personalizado</span>
+                        </TabsTrigger>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="end">
+                        <Calendar
+                        initialFocus
+                        mode="range"
+                        defaultMonth={date?.from}
+                        selected={date}
+                        onSelect={onDateChange}
+                        numberOfMonths={2}
+                        disabled={(day) => day > new Date()}
+                        />
+                    </PopoverContent>
+                </Popover>
+            </TabsList>
+          </Tabs>
       </CardFooter>
     </Card>
   );
