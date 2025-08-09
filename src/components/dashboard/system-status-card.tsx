@@ -69,7 +69,7 @@ export function SystemStatusCard({
 
   const metrics = [
     { label: `P&L Total (${periodLabel})`, value: "+$1,250.75", isPositive: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
-    { label: `Profit Factor (${periodLabel})`, value: "2.13", isPositive: null, tooltip: "Lucro Bruto / Prejuízo Bruto. Um valor > 1 indica lucro." },
+    { label: `Profit Factor (${periodLabel})`, value: "2.13", isPositive: null, tooltip: "Lucro Bruto / Perda Bruta. Um valor > 1 indica lucro." },
     { label: `Taxa de Sucesso (${periodLabel})`, value: "68%", isPositive: null, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
   ];
   
@@ -136,7 +136,7 @@ export function SystemStatusCard({
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-x-4 pt-2 text-xs">
+        <div className="grid grid-cols-3 gap-x-4 pt-2 text-xs">
           <div className="space-y-1">
             <span className="text-muted-foreground">Melhor par: <span className="font-bold text-primary font-code">{performance.bestPair.name}</span></span>
             <div className="font-bold text-success font-code">
@@ -149,9 +149,12 @@ export function SystemStatusCard({
                 ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(1)}%)
             </div>
           </div>
-        </div>
-        <div className="flex justify-end items-center pt-1 text-xs">
-            <span className="text-muted-foreground">Total de Trades: <span className="font-bold font-code">{performance.totalTrades}</span></span>
+          <div className="space-y-1">
+            <span className="text-muted-foreground">Total de Trades:</span>
+            <div className="font-bold text-foreground font-code">
+                {performance.totalTrades}
+            </div>
+          </div>
         </div>
       </CardContent>
       <CardFooter className="flex-wrap gap-2 justify-center">
