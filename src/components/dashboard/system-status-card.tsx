@@ -70,6 +70,7 @@ export function SystemStatusCard({
   const pnlLabel = `P&L Total${periodLabel ? ` (${periodLabel})` : ''}`;
   const pfLabel = `Profit Factor${periodLabel ? ` (${periodLabel})` : ''}`;
   const successRateLabel = `Taxa de Sucesso${periodLabel ? ` (${periodLabel})` : ''}`;
+  const totalTradesLabel = `Total de Trades${periodLabel ? ` (${periodLabel})` : ''}`;
 
   const metrics = [
     { label: pnlLabel, value: "+$1,250.75", isPositive: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
@@ -83,9 +84,9 @@ export function SystemStatusCard({
       totalTrades: 152
   }
 
-  const getHighlightColor = (pnl: number, percentage: number) => {
-    if (Math.abs(pnl) >= 5 && percentage >= 2.0) return 'text-success';
-    if (Math.abs(pnl) < 1 && percentage < 0.20) return 'text-destructive';
+  const getHighlightColor = (pnl: number) => {
+    if (pnl >= 5) return 'text-success';
+    if (pnl < 0) return 'text-destructive';
     return 'text-foreground';
   }
 
@@ -150,18 +151,18 @@ export function SystemStatusCard({
         <div className="grid grid-cols-3 gap-x-4 pt-2 text-xs">
           <div className="space-y-1">
             <span className="text-primary">Melhor resultado: <span className="font-code">{performance.bestPair.name}</span></span>
-            <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
+            <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl))}>
                 +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(2)}%)
             </div>
           </div>
           <div className="space-y-1">
             <span className="text-primary">Pior resultado: <span className="font-code">{performance.worstPair.name}</span></span>
-             <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
+             <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl))}>
                 ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(2)}%)
             </div>
           </div>
           <div className="space-y-1">
-            <span className="text-muted-foreground">Total de Trades:</span>
+            <span className="text-muted-foreground">{totalTradesLabel}:</span>
             <div className="font-bold text-foreground font-code">
                 {performance.totalTrades}
             </div>
@@ -200,3 +201,5 @@ export function SystemStatusCard({
     </Card>
   );
 }
+
+    
