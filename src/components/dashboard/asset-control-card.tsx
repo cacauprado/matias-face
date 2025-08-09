@@ -109,7 +109,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
               <TableRow>
                 <TableHead>Par</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">{plHeader}</TableHead>
+                <TableHead className="text-center">{plHeader}</TableHead>
                 <TableHead className="text-center">{tradesHeader}</TableHead>
                 <TableHead className="text-center">Ativar/Pausar</TableHead>
                 <TableHead>Risco por Trade (%)</TableHead>
@@ -127,7 +127,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                     {renderStatus(asset)}
                   </TableCell>
                   <TableCell
-                    className={`text-right font-code ${
+                    className={`text-center font-code ${
                       asset.pl24h >= 0 ? "text-success" : "text-destructive"
                     }`}
                   >
