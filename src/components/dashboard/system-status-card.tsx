@@ -68,8 +68,8 @@ export function SystemStatusCard({
 
   const metrics = [
     { label: `P&L Total (${periodLabel})`, value: "+$1,250.75", isPositive: true },
-    { label: "Profit Factor (7d)", value: "2.13", isPositive: null },
-    { label: "Taxa de Sucesso (7d)", value: "68%", isPositive: null },
+    { label: `Profit Factor (${periodLabel})`, value: "2.13", isPositive: null },
+    { label: `Taxa de Sucesso (${periodLabel})`, value: "68%", isPositive: null },
   ];
 
   return (
