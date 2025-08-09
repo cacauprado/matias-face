@@ -137,15 +137,19 @@ export function SystemStatusCard({
           ))}
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-muted-foreground pt-2">
-            <div className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
-                <span className="col-span-2">Melhor par: <span className="font-bold text-primary font-code">{performance.bestPair.name}</span></span>
-                <span className="col-span-2 text-right font-bold text-success font-code">
+            <div>
+                <span>Melhor par: <span className="font-bold text-primary font-code">{performance.bestPair.name}</span></span>
+            </div>
+            <div>
+                <span>Pior par: <span className="font-bold text-secondary-foreground font-code">{performance.worstPair.name}</span></span>
+            </div>
+            <div className="text-right">
+                 <span className="font-bold text-success font-code">
                     +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(1)}%)
                 </span>
             </div>
-             <div className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
-                <span className="col-span-2">Pior par: <span className="font-bold text-secondary-foreground font-code">{performance.worstPair.name}</span></span>
-                 <span className="col-span-2 text-right font-bold text-secondary-foreground font-code">
+            <div className="text-right">
+                <span className="font-bold text-secondary-foreground font-code">
                     ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(1)}%)
                 </span>
             </div>
