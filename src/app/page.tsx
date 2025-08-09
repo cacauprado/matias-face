@@ -7,6 +7,16 @@ import { AssetControlCard } from "@/components/dashboard/asset-control-card";
 import { TradeLogCard } from "@/components/dashboard/trade-log-card";
 import { addDays } from "date-fns";
 import type { DateRange } from "react-day-picker";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO" | "PARANDO...";
 
@@ -50,46 +60,52 @@ const initialAssets = [
 ];
 
 export default function Home() {
-  // State for SystemStatusCard
   const [isPaused, setIsPaused] = useState(false);
   const [status, setStatus] = useState<Status>("OPERANDO");
+  const [pauseReason, setPauseReason] = useState("");
   const [granularity, setGranularity] = useState("24h");
   const [date, setDate] = useState<DateRange | undefined>({
     from: new Date(),
     to: addDays(new Date(), 7),
   });
-
-  // State for AssetControlCard
   const [assetData, setAssetData] = useState(initialAssets);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
 
-  // Sync AssetControlCard with SystemStatusCard
   useEffect(() => {
     const allPaused = assetData.every(asset => !asset.active);
-    if (allPaused) {
+    if (allPaused && status !== "PAUSADO - DDL") {
       setIsPaused(true);
       setStatus("PAUSADO - MANUALMENTE");
+      setPauseReason("Pausa manual de todas as operações.");
     } else {
         const someActive = assetData.some(asset => asset.active);
-        if(!isPaused && someActive) {
+        if(!isPaused && someActive && status !== "ERRO" && status !== "PAUSADO - DDL") {
             setStatus("OPERANDO");
+            setPauseReason("");
         }
     }
-  }, [assetData, isPaused]);
+  }, [assetData, isPaused, status]);
 
-  // Sync SystemStatusCard with AssetControlCard
   useEffect(() => {
-    if (isPaused && status !== "PAUSADO - MANUALMENTE") {
-      setStatus("PARANDO...");
-      const timer = setTimeout(() => {
-        setStatus("PAUSADO - MANUALMENTE");
-        setAssetData((prev) => prev.map((asset) => ({ ...asset, active: false })));
-      }, 1500); 
-      return () => clearTimeout(timer);
-    } else if (!isPaused && status !== "OPERANDO") {
-      setStatus("OPERANDO");
-      setAssetData((prev) => prev.map((asset) => ({ ...asset, active: true })));
+    if (isPaused) {
+      if (status !== "PAUSADO - MANUALMENTE" && status !== "PAUSADO - DDL") {
+        setStatus("PARANDO...");
+        setPauseReason("Pausa manual de todas as operações.");
+        const timer = setTimeout(() => {
+          setStatus("PAUSADO - MANUALMENTE");
+          setAssetData((prev) => prev.map((asset) => ({ ...asset, active: false })));
+        }, 1500); 
+        return () => clearTimeout(timer);
+      }
+    } else {
+      if(status === "PAUSADO - MANUALMENTE") {
+         setStatus("OPERANDO");
+         setPauseReason("");
+         // We don't auto-reactivate all assets, user must do it manually or use a "reactivate all" button if we add one.
+      }
     }
-  }, [isPaused]);
+  }, [isPaused, status]);
 
 
   const handlePauseToggle = (checked: boolean) => {
@@ -97,9 +113,33 @@ export default function Home() {
   };
   
   const handleSwitchChange = (id: string, checked: boolean) => {
-    setAssetData((prev) =>
-      prev.map((asset) => (asset.id === id ? { ...asset, active: checked } : asset))
-    );
+    if (isPaused && checked) {
+        setSelectedAssetId(id);
+        setDialogOpen(true);
+    } else {
+        setAssetData((prev) =>
+          prev.map((asset) => (asset.id === id ? { ...asset, active: checked } : asset))
+        );
+    }
+  };
+
+  const handleConfirmActivate = () => {
+    if (selectedAssetId) {
+        setAssetData((prev) =>
+          prev.map((asset) =>
+            asset.id === selectedAssetId ? { ...asset, active: true } : asset
+          )
+        );
+        setIsPaused(false); 
+        setStatus("OPERANDO");
+    }
+    setDialogOpen(false);
+    setSelectedAssetId(null);
+  };
+
+  const handleCancelActivate = () => {
+    setDialogOpen(false);
+    setSelectedAssetId(null);
   };
 
   const handleInputChange = (
@@ -138,6 +178,20 @@ export default function Home() {
           <TradeLogCard />
         </div>
       </main>
+      <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar Ativação</AlertDialogTitle>
+            <AlertDialogDescription>
+              Todas as atividades foram pausadas por: "{pauseReason}". Deseja reativar a operação para este par?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleCancelActivate}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmActivate}>Sim</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
