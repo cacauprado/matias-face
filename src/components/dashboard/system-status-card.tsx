@@ -24,7 +24,6 @@ interface SystemStatusCardProps {
   onPauseToggle: (checked: boolean) => void;
   onGranularityChange: (value: string) => void;
   onDateChange: Dispatch<SetStateAction<DateRange | undefined>>;
-  periodLabel: string;
 }
 
 export function SystemStatusCard({
@@ -71,6 +70,12 @@ export function SystemStatusCard({
     { label: "Profit Factor", value: "2.13", isPositive: null, tooltip: "PF = Lucro Bruto / Prejuízo Bruto. Um valor > 1 indica lucro." },
     { label: "Taxa de Sucesso", value: "68%", isPositive: null, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
   ];
+  
+  const performance = {
+      bestPair: { name: 'SOL/USDT', pnl: 289.50, percentage: 4.5 },
+      worstPair: { name: 'ETH/USDT', pnl: -95.75, percentage: -1.2 },
+      totalTrades: 152
+  }
 
   return (
     <Card className="col-span-1 md:col-span-2 flex flex-col">
@@ -129,15 +134,22 @@ export function SystemStatusCard({
             </div>
           ))}
         </div>
-        <div className="flex justify-between text-xs text-muted-foreground pt-2">
-          <div>
-            <span>Melhor par: </span>
-            <span className="font-bold font-code text-success">SOL/USDT</span>
-          </div>
-          <div>
-            <span>Total de Trades: </span>
-            <span className="font-bold font-code">152</span>
-          </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground pt-2">
+            <div className="flex justify-between">
+                <span>Melhor par: <span className="font-bold text-primary font-code">{performance.bestPair.name}</span></span>
+                <span className="font-bold text-success font-code">
+                    +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(1)}%)
+                </span>
+            </div>
+             <div className="flex justify-between">
+                <span>Pior par: <span className="font-bold text-secondary-foreground font-code">{performance.worstPair.name}</span></span>
+                 <span className="font-bold text-secondary-foreground font-code">
+                    ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(1)}%)
+                </span>
+            </div>
+             <div className="col-span-2 flex justify-end">
+                 <span>Total de Trades: <span className="font-bold font-code">{performance.totalTrades}</span></span>
+            </div>
         </div>
       </CardContent>
       <CardFooter className="flex-wrap gap-2 justify-center">
