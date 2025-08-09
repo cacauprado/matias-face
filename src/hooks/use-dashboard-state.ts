@@ -1,7 +1,7 @@
 
 "use client";
 import { useState, useEffect } from "react";
-import { addDays, differenceInDays } from "date-fns";
+import { addDays } from "date-fns";
 import type { DateRange } from "react-day-picker";
 
 export type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO" | "PARANDO...";
@@ -83,10 +83,7 @@ export function useDashboardState() {
   const [status, setStatus] = useState<Status>("OPERANDO");
   const [pauseReason, setPauseReason] = useState("");
   const [granularity, setGranularity] = useState("24h");
-  const [date, setDate] = useState<DateRange | undefined>({
-    from: new Date(),
-    to: addDays(new Date(), 0),
-  });
+  const [date, setDate] = useState<DateRange | undefined>();
   const [assetData, setAssetData] = useState(initialAssets);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
@@ -160,20 +157,17 @@ export function useDashboardState() {
   }, [isPaused, status]);
 
   const getPeriodLabel = () => {
-    if (granularity !== "custom") {
-      return ""; // Return empty for presets
+    if (granularity !== "custom" || !date?.from) {
+      return ""; // Return empty for presets or if custom date is not set
     }
-    if (date?.from && date?.to) {
-      // Calculate days based on ceil((end - start) / ms_in_day)
-      const diffTime = Math.abs(date.to.getTime() - date.from.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
-      // Handle the case where the range is a single day
-      if (diffDays === 0) return "1d";
-
-      return `${diffDays}d`;
-    }
-    return "custom"; // Fallback, though should be rare
+    // For custom, calculate the difference in days.
+    const to = date.to || date.from; // If 'to' is not set, use 'from'
+    const diffTime = Math.abs(to.getTime() - date.from.getTime());
+    // Add 1 to include the start day, then ceil.
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+  
+    if (diffDays === 0) return "1d";
+    return `${diffDays}d`;
   };
   
 
@@ -348,13 +342,12 @@ export function useDashboardState() {
 
   const onGranularityChange = (value: string) => {
     setGranularity(value);
-    // If we switch back to a preset, clear the date range pill
     if (value !== 'custom') {
         setDate(undefined); 
     } else {
-        // Default to today if switching to custom without a date set
         if (!date?.from) {
-            setDate({ from: new Date(), to: new Date() });
+            const today = new Date();
+            setDate({ from: today, to: today });
         }
     }
   }

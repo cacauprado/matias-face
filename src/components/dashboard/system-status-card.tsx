@@ -86,15 +86,15 @@ export function SystemStatusCard({
       totalTrades: 152
   }
 
-  const getHighlightColor = (pnl: number, percentage: number) => {
-    if (Math.abs(pnl) >= 5 && Math.abs(percentage) >= 2.0) {
-      return pnl > 0 ? 'text-success' : 'text-destructive';
+  const getHighlightColor = (pnl: number) => {
+    if (pnl >= 5) {
+      return 'text-success';
     }
-     if (pnl < 0) {
+    if (pnl < 0) {
       return 'text-destructive';
     }
     return 'text-foreground';
-  }
+  };
 
 
   return (
@@ -161,14 +161,14 @@ export function SystemStatusCard({
         </div>
         <div className="grid grid-cols-3 gap-x-4 pt-2 text-sm">
            <div className="flex flex-col">
-              <span className="text-primary font-body">{performance.bestPair.name}</span>
-               <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
+              <span className="text-primary font-body">Melhor resultado: {performance.bestPair.name}</span>
+               <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl))}>
                    {performance.bestPair.pnl >= 0 ? "+" : ""}{formatCurrency(performance.bestPair.pnl)} ({performance.bestPair.percentage.toFixed(2)}%)
               </div>
             </div>
             <div className="flex flex-col">
-              <span className="text-primary font-body">{performance.worstPair.name}</span>
-              <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
+              <span className="text-primary font-body">Pior resultado: {performance.worstPair.name}</span>
+              <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl))}>
                   {formatCurrency(performance.worstPair.pnl)} ({performance.worstPair.percentage.toFixed(2)}%)
               </div>
             </div>
@@ -189,10 +189,18 @@ export function SystemStatusCard({
                 <TabsTrigger value="15d">15d</TabsTrigger>
                 <Popover>
                     <PopoverTrigger asChild>
-                         <TabsTrigger value="custom" className={cn(granularity === 'custom' && 'bg-accent text-accent-foreground shadow-sm')}>
+                         <Button
+                            id="date"
+                            variant={"ghost"}
+                            className={cn(
+                            "w-auto justify-start text-left font-normal h-9 rounded-md px-3 data-[state=open]:bg-accent",
+                            !date && "text-muted-foreground",
+                            granularity === 'custom' && 'bg-accent text-accent-foreground shadow-sm'
+                            )}
+                        >
                             <CalendarIcon className="h-4 w-4" />
                             <span className="sr-only">Personalizado</span>
-                        </TabsTrigger>
+                        </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="end">
                         <Calendar

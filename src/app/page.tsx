@@ -65,23 +65,25 @@ export default function Home() {
       <Header />
       <main className="flex-1 p-4 md:p-8">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4 md:gap-8">
-          <SystemStatusCard
-            isPaused={isPaused}
-            status={status}
-            granularity={granularity}
-            date={date}
-            onPauseToggle={handlePauseToggle}
-            onGranularityChange={onGranularityChange}
-            onDateChange={handleDateChange}
-            periodLabel={periodLabel}
-          />
-          {isCustomRange && (
-              <div className="md:col-start-1 md:col-span-2 -mt-6 mb-2 flex justify-center">
-                  <Badge variant="outline" className="text-sm">
-                      {format(date.from!, "dd MMM, yyyy", { locale: ptBR })} — {format(date.to!, "dd MMM, yyyy", { locale: ptBR })}
-                  </Badge>
-              </div>
-          )}
+          <div className="md:col-span-2 flex flex-col gap-2">
+            <SystemStatusCard
+              isPaused={isPaused}
+              status={status}
+              granularity={granularity}
+              date={date}
+              onPauseToggle={handlePauseToggle}
+              onGranularityChange={onGranularityChange}
+              onDateChange={handleDateChange}
+              periodLabel={periodLabel}
+            />
+            {isCustomRange && (
+                <div className="flex justify-center -mt-4">
+                    <Badge variant="outline" className="text-sm font-medium">
+                        {format(date.from!, "dd MMM, yyyy", { locale: ptBR })} — {format(date.to!, "dd MMM, yyyy", { locale: ptBR })}
+                    </Badge>
+                </div>
+            )}
+          </div>
           <RiskManagementCard />
           <AssetControlCard 
             assetData={assetData}
