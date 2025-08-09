@@ -69,7 +69,7 @@ export function SystemStatusCard({
 
   const metrics = [
     { label: `P&L Total (${periodLabel})`, value: "+$1,250.75", isPositive: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
-    { label: `Profit Factor (${periodLabel})`, value: "2.13", isPositive: null, tooltip: "PF = Lucro Bruto / Prejuízo Bruto. Um valor > 1 indica lucro." },
+    { label: `Profit Factor (${periodLabel})`, value: "2.13", isPositive: null, tooltip: "Lucro Bruto / Prejuízo Bruto. Um valor > 1 indica lucro." },
     { label: `Taxa de Sucesso (${periodLabel})`, value: "68%", isPositive: null, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
   ];
   
@@ -136,22 +136,22 @@ export function SystemStatusCard({
             </div>
           ))}
         </div>
-        <div className="space-y-2 text-xs text-muted-foreground pt-2">
-            <div className="grid grid-cols-2 items-baseline">
-                <span>Melhor par: <span className="font-bold text-primary font-code">{performance.bestPair.name}</span></span>
-                <span className="font-bold text-success font-code text-right">
-                    +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(1)}%)
-                </span>
+        <div className="grid grid-cols-2 gap-x-4 pt-2 text-xs">
+          <div className="space-y-1">
+            <span className="text-muted-foreground">Melhor par: <span className="font-bold text-primary font-code">{performance.bestPair.name}</span></span>
+            <div className="font-bold text-success font-code">
+                +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(1)}%)
             </div>
-            <div className="grid grid-cols-2 items-baseline">
-                <span>Pior par: <span className="font-bold text-secondary-foreground font-code">{performance.worstPair.name}</span></span>
-                <span className="font-bold text-secondary-foreground font-code text-right">
-                    ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(1)}%)
-                </span>
+          </div>
+          <div className="space-y-1">
+            <span className="text-muted-foreground">Pior par: <span className="font-bold text-secondary-foreground font-code">{performance.worstPair.name}</span></span>
+            <div className="font-bold text-secondary-foreground font-code">
+                ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(1)}%)
             </div>
-             <div className="flex justify-end items-center pt-1">
-                 <span>Total de Trades: <span className="font-bold font-code">{performance.totalTrades}</span></span>
-            </div>
+          </div>
+        </div>
+        <div className="flex justify-end items-center pt-1 text-xs">
+            <span className="text-muted-foreground">Total de Trades: <span className="font-bold font-code">{performance.totalTrades}</span></span>
         </div>
       </CardContent>
       <CardFooter className="flex-wrap gap-2 justify-center">
