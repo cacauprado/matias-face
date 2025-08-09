@@ -160,8 +160,9 @@ export function SystemStatusCard({
               onSelect={onDateChange}
               numberOfMonths={2}
               disabled={(day) =>
+                day > new Date() ||
                 (date?.from && !date.to && addDays(date.from, 180) < day) ||
-                (date?.from && !date.to && addDays(day, -180) > date.from) || false
+                (date?.from && !date.to && addDays(day, -180) > date.from)
               }
             />
           </PopoverContent>
