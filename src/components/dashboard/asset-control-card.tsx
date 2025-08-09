@@ -68,7 +68,7 @@ export function AssetControlCard({ assetData, granularity, onSwitchChange, onInp
               <TableRow>
                 <TableHead>Par</TableHead>
                 <TableHead className="text-right">P&L ({granularity})</TableHead>
-                <TableHead className="text-center">Trades Hoje</TableHead>
+                <TableHead className="text-center">Trades ({granularity})</TableHead>
                 <TableHead className="text-center">Ativar/Pausar</TableHead>
                 <TableHead>Risco por Trade (%)</TableHead>
                 <TableHead>Máximo de Trades/Dia</TableHead>
