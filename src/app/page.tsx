@@ -155,13 +155,10 @@ export default function Home() {
     );
   };
   
-  const handleAddAsset = () => {
-    // This is a placeholder for a more complex implementation
-    // like opening a dialog to enter the new asset details.
-    const newId = `NEW/${Date.now()}`;
+  const handleAddAsset = (pair: string) => {
     const newAsset = {
-      id: newId,
-      pair: "NOVO/PAR",
+      id: pair,
+      pair: pair,
       pl24h: 0,
       tradesToday: 0,
       active: true,

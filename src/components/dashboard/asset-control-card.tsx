@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+import { AddAssetDialog } from "./add-asset-dialog";
 
 interface Asset {
   id: string;
@@ -28,16 +29,33 @@ interface AssetControlCardProps {
   assetData: Asset[];
   onSwitchChange: (id: string, checked: boolean) => void;
   onInputChange: (id: string, field: "risk" | "maxTrades", value: string) => void;
-  onAddAsset: () => void;
+  onAddAsset: (pair: string) => void;
 }
 
 export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onAddAsset }: AssetControlCardProps) {
+  const [isAddAssetDialogOpen, setIsAddAssetDialogOpen] = useState(false);
+
+  const handleAddAssetClick = () => {
+    setIsAddAssetDialogOpen(true);
+  };
+  
+  const handleDialogClose = () => {
+    setIsAddAssetDialogOpen(false);
+  }
+
+  const handleAddAssetAndCloseDialog = (pair: string) => {
+    if(!assetData.find(asset => asset.id === pair)){
+        onAddAsset(pair);
+    }
+    setIsAddAssetDialogOpen(false);
+  }
 
   return (
+    <>
     <Card className="col-span-1 md:col-span-4">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Controle de Ativos</CardTitle>
-        <Button size="sm" onClick={onAddAsset}>
+        <Button size="sm" onClick={handleAddAssetClick}>
           <Plus className="h-4 w-4 mr-2" />
           Adicionar Par
         </Button>
@@ -103,5 +121,12 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
         </div>
       </CardContent>
     </Card>
+    <AddAssetDialog 
+        isOpen={isAddAssetDialogOpen}
+        onClose={handleDialogClose}
+        onAddAsset={handleAddAssetAndCloseDialog}
+        existingPairs={assetData.map(a => a.pair)}
+    />
+    </>
   );
 }
