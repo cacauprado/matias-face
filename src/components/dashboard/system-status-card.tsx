@@ -24,6 +24,7 @@ interface SystemStatusCardProps {
   onPauseToggle: (checked: boolean) => void;
   onGranularityChange: (value: string) => void;
   onDateChange: Dispatch<SetStateAction<DateRange | undefined>>;
+  periodLabel: string;
 }
 
 export function SystemStatusCard({
@@ -34,6 +35,7 @@ export function SystemStatusCard({
   onPauseToggle,
   onGranularityChange,
   onDateChange,
+  periodLabel
 }: SystemStatusCardProps) {
   
   const getStatusVariant = (
@@ -66,9 +68,9 @@ export function SystemStatusCard({
   };
 
   const metrics = [
-    { label: "P&L Total", value: "+$1,250.75", isPositive: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
-    { label: "Profit Factor", value: "2.13", isPositive: null, tooltip: "PF = Lucro Bruto / Prejuízo Bruto. Um valor > 1 indica lucro." },
-    { label: "Taxa de Sucesso", value: "68%", isPositive: null, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
+    { label: `P&L Total (${periodLabel})`, value: "+$1,250.75", isPositive: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
+    { label: `Profit Factor (${periodLabel})`, value: "2.13", isPositive: null, tooltip: "PF = Lucro Bruto / Prejuízo Bruto. Um valor > 1 indica lucro." },
+    { label: `Taxa de Sucesso (${periodLabel})`, value: "68%", isPositive: null, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
   ];
   
   const performance = {
@@ -134,20 +136,20 @@ export function SystemStatusCard({
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground pt-2">
-            <div className="flex justify-between">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-muted-foreground pt-2">
+            <div className="flex flex-col items-start">
                 <span>Melhor par: <span className="font-bold text-primary font-code">{performance.bestPair.name}</span></span>
-                <span className="font-bold text-success font-code">
+                <span className="font-bold text-success font-code self-end">
                     +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(1)}%)
                 </span>
             </div>
-             <div className="flex justify-between">
+             <div className="flex flex-col items-start">
                 <span>Pior par: <span className="font-bold text-secondary-foreground font-code">{performance.worstPair.name}</span></span>
-                 <span className="font-bold text-secondary-foreground font-code">
+                 <span className="font-bold text-secondary-foreground font-code self-end">
                     ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(1)}%)
                 </span>
             </div>
-             <div className="col-span-2 flex justify-end">
+             <div className="col-span-2 flex justify-end items-center">
                  <span>Total de Trades: <span className="font-bold font-code">{performance.totalTrades}</span></span>
             </div>
         </div>
