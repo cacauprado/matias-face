@@ -1,12 +1,18 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { HelpCircle } from "lucide-react";
 
 const riskData = {
   dailyDrawdown: { current: 2.1, max: 4.0 },
   monthlyDrawdown: { current: 5.5, max: 12.0 },
   totalExposure: "$15,430.00",
   openPositions: { current: 2, max: 3 },
+  mlStatus: "Ativo",
+  consecutiveLosses: { current: 0, max: 3 }
 };
 
 export function RiskManagementCard() {
@@ -19,9 +25,34 @@ export function RiskManagementCard() {
         <CardTitle>Gerenciador de Risco Global</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6 pt-2">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+            <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Status do ML</span>
+                <Badge variant={riskData.mlStatus === "Ativo" ? "default" : "secondary"}>{riskData.mlStatus}</Badge>
+            </div>
+            <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Perdas Consecutivas</span>
+                <span className="text-sm font-code">
+                    {riskData.consecutiveLosses.current}/{riskData.consecutiveLosses.max}
+                    <span className="text-muted-foreground"> (cooldown em {riskData.consecutiveLosses.max})</span>
+                </span>
+            </div>
+        </div>
         <div>
           <div className="flex justify-between items-end mb-1">
-            <Label htmlFor="dd-daily">Drawdown Diário</Label>
+            <Label htmlFor="dd-daily" className="flex items-center gap-1.5">
+              Perda Diária (DDL)
+              <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <HelpCircle className="h-4 w-4 text-muted-foreground cursor-help" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Drawdown Diário Limite: Redução máxima de capital permitida em um único dia.</p>
+                    </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </Label>
             <span className="text-sm font-code text-muted-foreground">
               {riskData.dailyDrawdown.current.toFixed(1)}% /{" "}
               {riskData.dailyDrawdown.max.toFixed(1)}%
@@ -31,7 +62,19 @@ export function RiskManagementCard() {
         </div>
         <div>
           <div className="flex justify-between items-end mb-1">
-            <Label htmlFor="dd-monthly">Drawdown Mensal</Label>
+            <Label htmlFor="dd-monthly" className="flex items-center gap-1.5">
+                Drawdown Mensal
+                <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <HelpCircle className="h-4 w-4 text-muted-foreground cursor-help" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Drawdown Mensal: Redução máxima de capital permitida em um único mês.</p>
+                    </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </Label>
             <span className="text-sm font-code text-muted-foreground">
               {riskData.monthlyDrawdown.current.toFixed(1)}% /{" "}
               {riskData.monthlyDrawdown.max.toFixed(1)}%

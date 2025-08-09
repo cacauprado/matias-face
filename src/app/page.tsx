@@ -42,6 +42,7 @@ export default function Home() {
     handleCancelActivate,
     handleConfirmAssetLimit,
     handleCancelAssetLimit,
+    getPeriodLabel,
   } = useDashboardState();
   
 
@@ -65,6 +66,7 @@ export default function Home() {
             onSwitchChange={onSwitchChange}
             onInputChange={onInputChange}
             onAddAsset={onAddAsset}
+            periodLabel={getPeriodLabel()}
           />
           <TradeLogCard />
         </div>

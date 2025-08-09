@@ -10,8 +10,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { addDays, format } from "date-fns";
-import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar as CalendarIcon, HelpCircle } from "lucide-react";
 import type { DateRange } from "react-day-picker";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO" | "PARANDO...";
 
@@ -65,9 +66,9 @@ export function SystemStatusCard({
   };
 
   const metrics = [
-    { label: "P&L Total", value: "+$1,250.75", isPositive: true },
-    { label: "Profit Factor", value: "2.13", isPositive: null },
-    { label: "Taxa de Sucesso", value: "68%", isPositive: null },
+    { label: "P&L Total", value: "+$1,250.75", isPositive: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
+    { label: "Profit Factor", value: "2.13", isPositive: null, tooltip: "PF = Lucro Bruto / Prejuízo Bruto. Um valor > 1 indica lucro." },
+    { label: "Taxa de Sucesso", value: "68%", isPositive: null, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
   ];
 
   return (
@@ -100,7 +101,19 @@ export function SystemStatusCard({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
           {metrics.map((metric) => (
             <div key={metric.label}>
-              <p className="text-sm text-muted-foreground">{metric.label}</p>
+              <p className="text-sm text-muted-foreground flex items-center justify-center gap-1.5">
+                {metric.label}
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <HelpCircle className="h-4 w-4 cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{metric.tooltip}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+              </p>
               <p
                 className={`font-headline text-3xl font-bold ${
                   metric.isPositive === true
@@ -157,11 +170,7 @@ export function SystemStatusCard({
               selected={date}
               onSelect={onDateChange}
               numberOfMonths={2}
-              disabled={(day) =>
-                day > new Date() ||
-                (date?.from && !date.to && addDays(date.from, 180) < day) ||
-                (date?.from && !date.to && addDays(day, -180) > date.from)
-              }
+              disabled={(day) => day > new Date()}
             />
           </PopoverContent>
         </Popover>

@@ -15,25 +15,18 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { AddAssetDialog } from "./add-asset-dialog";
-
-interface Asset {
-  id: string;
-  pair: string;
-  pl24h: number;
-  tradesToday: number;
-  active: boolean;
-  risk: number;
-  maxTrades: number;
-}
+import type { Asset } from "@/hooks/use-dashboard-state";
+import { Badge } from "@/components/ui/badge";
 
 interface AssetControlCardProps {
   assetData: Asset[];
   onSwitchChange: (id: string, checked: boolean) => void;
   onInputChange: (id: string, field: "risk" | "maxTrades", value: string) => void;
   onAddAsset: (pair: string) => void;
+  periodLabel: string;
 }
 
-export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onAddAsset }: AssetControlCardProps) {
+export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onAddAsset, periodLabel }: AssetControlCardProps) {
   const [isAddAssetDialogOpen, setIsAddAssetDialogOpen] = useState(false);
 
   const handleAddAssetClick = () => {
@@ -49,6 +42,19 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
         onAddAsset(pair);
     }
     setIsAddAssetDialogOpen(false);
+  }
+
+  const getStatusBadgeVariant = (status: Asset['status']): 'default' | 'secondary' | 'destructive' => {
+    switch (status) {
+      case 'OPERANDO':
+        return 'default';
+      case 'PAUSADO':
+        return 'secondary';
+      case 'COOLDOWN':
+        return 'destructive';
+      default:
+        return 'secondary';
+    }
   }
 
   return (
@@ -67,17 +73,26 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
             <TableHeader>
               <TableRow>
                 <TableHead>Par</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="text-right">P&L</TableHead>
                 <TableHead className="text-center">Trades</TableHead>
                 <TableHead className="text-center">Ativar/Pausar</TableHead>
                 <TableHead>Risco por Trade (%)</TableHead>
                 <TableHead>Máximo de Trades/Dia</TableHead>
+                <TableHead className="text-right">Exposição Atual</TableHead>
+                <TableHead className="text-right">Volume</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {assetData.map((asset) => (
                 <TableRow key={asset.id}>
                   <TableCell className="font-medium font-code">{asset.pair}</TableCell>
+                  <TableCell>
+                    <Badge variant={getStatusBadgeVariant(asset.status)}>
+                      {asset.status}
+                      {asset.status === 'COOLDOWN' && asset.cooldownTime ? ` (${asset.cooldownTime}s)` : ''}
+                    </Badge>
+                  </TableCell>
                   <TableCell
                     className={`text-right font-code ${
                       asset.pl24h >= 0 ? "text-success" : "text-destructive"
@@ -101,7 +116,9 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                       value={asset.risk}
                       onChange={(e) => onInputChange(asset.id, "risk", e.target.value)}
                       className="w-24 font-code bg-background/50"
-                      step="0.1"
+                      step="0.25"
+                      min="0.25"
+                      max="1.00"
                     />
                   </TableCell>
                   <TableCell>
@@ -113,8 +130,11 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                       }
                       className="w-24 font-code bg-background/50"
                       step="1"
+                      min="1"
                     />
                   </TableCell>
+                   <TableCell className="text-right font-code">${asset.exposure.toFixed(2)}</TableCell>
+                  <TableCell className="text-right font-code">${asset.volume.toFixed(2)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

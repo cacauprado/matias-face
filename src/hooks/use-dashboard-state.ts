@@ -1,57 +1,75 @@
 
 "use client";
 import { useState, useEffect } from "react";
-import { addDays } from "date-fns";
+import { addDays, differenceInDays } from "date-fns";
 import type { DateRange } from "react-day-picker";
 
 export type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO" | "PARANDO...";
+export type AssetStatus = 'OPERANDO' | 'PAUSADO' | 'COOLDOWN';
 
 export interface Asset {
   id: string;
   pair: string;
+  status: AssetStatus;
+  cooldownTime?: number;
   pl24h: number;
   tradesToday: number;
   active: boolean;
   risk: number;
   maxTrades: number;
+  exposure: number;
+  volume: number;
 }
 
 const initialAssets: Asset[] = [
   {
     id: "BTC/USDT",
     pair: "BTC/USDT",
+    status: 'OPERANDO',
     pl24h: 150.25,
     tradesToday: 4,
     active: true,
-    risk: 1.5,
+    risk: 1.0,
     maxTrades: 10,
+    exposure: 12500,
+    volume: 500000,
   },
   {
     id: "ETH/USDT",
     pair: "ETH/USDT",
+    status: 'COOLDOWN',
+    cooldownTime: 120,
     pl24h: -35.5,
     tradesToday: 2,
-    active: true,
-    risk: 2.0,
+    active: false,
+    risk: 1.0,
     maxTrades: 8,
+    exposure: 2500,
+    volume: 250000,
   },
   {
     id: "SOL/USDT",
     pair: "SOL/USDT",
+    status: 'OPERANDO',
     pl24h: 88.0,
     tradesToday: 7,
     active: true,
-    risk: 1.0,
+    risk: 0.75,
     maxTrades: 15,
+    exposure: 500,
+    volume: 80000,
   },
   {
     id: "ADA/USDT",
     pair: "ADA/USDT",
+    status: 'PAUSADO',
     pl24h: 12.7,
     tradesToday: 11,
-    active: true,
-    risk: 0.75,
+    active: false,
+    risk: 0.5,
     maxTrades: 20,
+    exposure: 125,
+    volume: 40000,
   },
 ];
 
@@ -63,7 +81,7 @@ export function useDashboardState() {
   const [granularity, setGranularity] = useState("24h");
   const [date, setDate] = useState<DateRange | undefined>({
     from: new Date(),
-    to: addDays(new Date(), 7),
+    to: addDays(new Date(), 0),
   });
   const [assetData, setAssetData] = useState(initialAssets);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -93,7 +111,7 @@ export function useDashboardState() {
         setPauseReason("Pausa manual de todas as operações.");
         const timer = setTimeout(() => {
           setStatus("PAUSADO - MANUALMENTE");
-          setAssetData((prev) => prev.map((asset) => ({ ...asset, active: false })));
+          setAssetData((prev) => prev.map((asset) => ({ ...asset, active: false, status: 'PAUSADO' })));
         }, 1500); 
         return () => clearTimeout(timer);
       }
@@ -105,22 +123,44 @@ export function useDashboardState() {
     }
   }, [isPaused, status]);
 
+  const getPeriodLabel = () => {
+    if (granularity !== "custom") {
+      return granularity;
+    }
+    if (date?.from && date?.to) {
+      const days = differenceInDays(date.to, date.from);
+      return `${days}d`;
+    }
+    return "custom";
+  };
+
   const handlePauseToggle = (checked: boolean) => {
     setIsPaused(checked);
   };
   
   const activateAsset = (id: string) => {
     setAssetData((prev) =>
-      prev.map((asset) => (asset.id === id ? { ...asset, active: true } : asset))
+      prev.map((asset) => (asset.id === id ? { ...asset, active: true, status: 'OPERANDO' } : asset))
     );
   };
 
   const handleSwitchChange = (id: string, checked: boolean) => {
+    const asset = assetData.find(a => a.id === id);
+    if (!asset) return;
+  
     if (!checked) {
         setAssetData((prev) =>
-          prev.map((asset) => (asset.id === id ? { ...asset, active: false } : asset))
+          prev.map((asset) => (asset.id === id ? { ...asset, active: false, status: 'PAUSADO' } : asset))
         );
         return;
+    }
+
+    if (asset.status === 'COOLDOWN') {
+        // Here you would show an alert explaining the cooldown reason.
+        // For now, we just prevent activation.
+        // Maybe open a new dialog for this specific case.
+        console.log(`Asset ${id} is in cooldown.`);
+        return; 
     }
 
     if (isPaused) {
@@ -181,7 +221,16 @@ export function useDashboardState() {
     field: "risk" | "maxTrades",
     value: string
   ) => {
-    const numValue = parseFloat(value);
+    let numValue = parseFloat(value);
+    
+    if (field === 'risk') {
+      if (numValue < 0.25) numValue = 0.25;
+      if (numValue > 1.00) numValue = 1.00;
+    }
+    if (field === 'maxTrades') {
+        if (numValue < 1) numValue = 1;
+    }
+
     setAssetData((prev) =>
       prev.map((asset) =>
         asset.id === id ? { ...asset, [field]: isNaN(numValue) ? 0 : numValue } : asset
@@ -198,11 +247,14 @@ export function useDashboardState() {
       active: true,
       risk: 1.0,
       maxTrades: 10,
+      status: 'OPERANDO',
+      exposure: 0,
+      volume: 0,
     };
     const activeAssetsCount = assetData.filter(asset => asset.active).length;
     if (activeAssetsCount >= 4) {
         setPendingAssetId(newAsset.id);
-        setAssetData(prev => [...prev, {...newAsset, active: false}]);
+        setAssetData(prev => [...prev, {...newAsset, active: false, status: 'PAUSADO'}]);
         setAssetLimitDialogOpen(true);
     } else {
         setAssetData(prev => [...prev, newAsset]);
@@ -234,6 +286,7 @@ export function useDashboardState() {
     handleConfirmActivate,
     handleCancelActivate,
     handleConfirmAssetLimit,
-    handleCancelAssetLimit
+    handleCancelAssetLimit,
+    getPeriodLabel,
   };
 }
