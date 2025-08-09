@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useEffect } from "react";
 import { Header } from "@/components/header";
@@ -5,7 +6,7 @@ import { SystemStatusCard } from "@/components/dashboard/system-status-card";
 import { RiskManagementCard } from "@/components/dashboard/risk-management-card";
 import { AssetControlCard } from "@/components/dashboard/asset-control-card";
 import { TradeLogCard } from "@/components/dashboard/trade-log-card";
-import { addDays } from "date-fns";
+import { addDays, differenceInDays } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import {
   AlertDialog,
@@ -76,6 +77,18 @@ export default function Home() {
 
   const [assetLimitDialogOpen, setAssetLimitDialogOpen] = useState(false);
   const [pendingAssetId, setPendingAssetId] = useState<string | null>(null);
+  
+  const periodLabel = (() => {
+    if (granularity !== 'custom' || !date?.from) {
+      return granularity;
+    }
+    if (date.to) {
+      const days = differenceInDays(date.to, date.from) + 1;
+      return `${days}d`;
+    }
+    return '1d';
+  })();
+
 
   useEffect(() => {
     const allPaused = assetData.every(asset => !asset.active);
@@ -217,6 +230,11 @@ export default function Home() {
     }
   };
 
+  const handleDateChange = (newDate: DateRange | undefined) => {
+    setDate(newDate);
+    setGranularity("custom");
+  }
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       <Header />
@@ -227,14 +245,15 @@ export default function Home() {
             status={status}
             granularity={granularity}
             date={date}
+            periodLabel={periodLabel}
             onPauseToggle={handlePauseToggle}
             onGranularityChange={setGranularity}
-            onDateChange={setDate}
+            onDateChange={handleDateChange}
           />
           <RiskManagementCard />
           <AssetControlCard 
             assetData={assetData}
-            granularity={granularity}
+            periodLabel={periodLabel}
             onSwitchChange={handleSwitchChange}
             onInputChange={handleInputChange}
             onAddAsset={handleAddAsset}

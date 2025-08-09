@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,13 +28,13 @@ interface Asset {
 
 interface AssetControlCardProps {
   assetData: Asset[];
-  granularity: string;
+  periodLabel: string;
   onSwitchChange: (id: string, checked: boolean) => void;
   onInputChange: (id: string, field: "risk" | "maxTrades", value: string) => void;
   onAddAsset: (pair: string) => void;
 }
 
-export function AssetControlCard({ assetData, granularity, onSwitchChange, onInputChange, onAddAsset }: AssetControlCardProps) {
+export function AssetControlCard({ assetData, periodLabel, onSwitchChange, onInputChange, onAddAsset }: AssetControlCardProps) {
   const [isAddAssetDialogOpen, setIsAddAssetDialogOpen] = useState(false);
 
   const handleAddAssetClick = () => {
@@ -67,8 +68,8 @@ export function AssetControlCard({ assetData, granularity, onSwitchChange, onInp
             <TableHeader>
               <TableRow>
                 <TableHead>Par</TableHead>
-                <TableHead className="text-right">P&L ({granularity})</TableHead>
-                <TableHead className="text-center">Trades ({granularity})</TableHead>
+                <TableHead className="text-right">P&L ({periodLabel})</TableHead>
+                <TableHead className="text-center">Trades ({periodLabel})</TableHead>
                 <TableHead className="text-center">Ativar/Pausar</TableHead>
                 <TableHead>Risco por Trade (%)</TableHead>
                 <TableHead>Máximo de Trades/Dia</TableHead>

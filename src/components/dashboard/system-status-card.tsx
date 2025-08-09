@@ -1,3 +1,4 @@
+
 "use client";
 import type { Dispatch, SetStateAction } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -19,6 +20,7 @@ interface SystemStatusCardProps {
   status: Status;
   granularity: string;
   date: DateRange | undefined;
+  periodLabel: string;
   onPauseToggle: (checked: boolean) => void;
   onGranularityChange: (value: string) => void;
   onDateChange: Dispatch<SetStateAction<DateRange | undefined>>;
@@ -29,6 +31,7 @@ export function SystemStatusCard({
   status,
   granularity,
   date,
+  periodLabel,
   onPauseToggle,
   onGranularityChange,
   onDateChange,
@@ -64,7 +67,7 @@ export function SystemStatusCard({
   };
 
   const metrics = [
-    { label: `P&L Total (${granularity})`, value: "+$1,250.75", isPositive: true },
+    { label: `P&L Total (${periodLabel})`, value: "+$1,250.75", isPositive: true },
     { label: "Profit Factor (7d)", value: "2.13", isPositive: null },
     { label: "Taxa de Sucesso (7d)", value: "68%", isPositive: null },
   ];
