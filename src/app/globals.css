@@ -25,6 +25,7 @@ body {
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --success: 140 60% 45%;
+    --success-foreground: 0 0% 98%;
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
     --ring: 0 0% 3.9%;
@@ -61,6 +62,7 @@ body {
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --success: 140 60% 55%;
+    --success-foreground: 0 0% 98%;
     --border: 209 70% 25%;
     --input: 209 70% 25%;
     --ring: 191 100% 50%;
