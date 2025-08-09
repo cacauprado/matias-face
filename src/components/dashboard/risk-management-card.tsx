@@ -5,7 +5,6 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { HelpCircle } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 const riskData = {
   dailyDrawdown: { current: 3.5, max: 4.0 }, // 87.5%
@@ -69,7 +68,7 @@ export function RiskManagementCard() {
               {riskData.dailyDrawdown.max.toFixed(2)}%
             </span>
           </div>
-          <Progress id="dd-daily" value={dailyProgress} className={cn(getProgressColorClass(dailyProgress))} />
+          <Progress id="dd-daily" value={dailyProgress} indicatorClassName={getProgressColorClass(dailyProgress)} />
         </div>
         <div>
           <div className="flex justify-between items-end mb-1">
@@ -91,7 +90,7 @@ export function RiskManagementCard() {
               {riskData.monthlyDrawdown.max.toFixed(2)}%
             </span>
           </div>
-          <Progress id="dd-monthly" value={monthlyProgress} className={cn(getProgressColorClass(monthlyProgress))} />
+          <Progress id="dd-monthly" value={monthlyProgress} indicatorClassName={getProgressColorClass(monthlyProgress)} />
         </div>
         <div className="grid grid-cols-2 gap-4 pt-2">
           <div className="flex flex-col">
