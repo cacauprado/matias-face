@@ -234,6 +234,7 @@ export default function Home() {
           <RiskManagementCard />
           <AssetControlCard 
             assetData={assetData}
+            granularity={granularity}
             onSwitchChange={handleSwitchChange}
             onInputChange={handleInputChange}
             onAddAsset={handleAddAsset}

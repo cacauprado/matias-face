@@ -27,12 +27,13 @@ interface Asset {
 
 interface AssetControlCardProps {
   assetData: Asset[];
+  granularity: string;
   onSwitchChange: (id: string, checked: boolean) => void;
   onInputChange: (id: string, field: "risk" | "maxTrades", value: string) => void;
   onAddAsset: (pair: string) => void;
 }
 
-export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onAddAsset }: AssetControlCardProps) {
+export function AssetControlCard({ assetData, granularity, onSwitchChange, onInputChange, onAddAsset }: AssetControlCardProps) {
   const [isAddAssetDialogOpen, setIsAddAssetDialogOpen] = useState(false);
 
   const handleAddAssetClick = () => {
@@ -66,7 +67,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
             <TableHeader>
               <TableRow>
                 <TableHead>Par</TableHead>
-                <TableHead className="text-right">P&L (24h)</TableHead>
+                <TableHead className="text-right">P&L ({granularity})</TableHead>
                 <TableHead className="text-center">Trades Hoje</TableHead>
                 <TableHead className="text-center">Ativar/Pausar</TableHead>
                 <TableHead>Risco por Trade (%)</TableHead>
