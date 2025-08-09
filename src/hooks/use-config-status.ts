@@ -10,18 +10,29 @@ interface ConfigStatus {
   appliedAtDate: Date;
 }
 
-// Mock service call
+// Mock service call - in a real app, this would be a single object from the backend
+let currentConfig = {
+  version: `v${Math.floor(Math.random() * 5) + 48}`,
+  appliedAtDate: new Date()
+};
+
 const fetchConfigStatus = async (): Promise<ConfigStatus> => {
   // Simulate network latency
   await new Promise(resolve => setTimeout(resolve, 300));
   
-  const now = new Date();
-  const mockVersion = `v${Math.floor(Math.random() * 5) + 48}`; // v48 to v52
+  // Simulate that the config only changes occasionally
+  if (Math.random() > 0.95) { 
+    console.log("Configuration version changed!");
+    currentConfig = {
+      version: `v${Math.floor(Math.random() * 5) + 48}`,
+      appliedAtDate: new Date()
+    };
+  }
   
-  // A API sempre retorna o timestamp em UTC
-  const mockAppliedAt = format(now, 'HH:mm:ss');
+  const now = new Date();
+  const mockAppliedAt = format(currentConfig.appliedAtDate, 'HH:mm:ss');
 
-  return { version: mockVersion, appliedAt: mockAppliedAt, appliedAtDate: now };
+  return { version: currentConfig.version, appliedAt: mockAppliedAt, appliedAtDate: currentConfig.appliedAtDate };
 };
 
 
@@ -62,9 +73,15 @@ export const useConfigStatus = () => {
     const updateStatus = () => {
       fetchConfigStatus()
         .then(data => {
-          setVersion(data.version);
-          // Formata o timestamp da API para o horário local
-          setAppliedAt(getLocalTime(data.appliedAtDate));
+          // Only update version and appliedAt if the version has changed
+          setVersion(prevVersion => {
+            if (prevVersion !== data.version) {
+              setAppliedAt(getLocalTime(data.appliedAtDate));
+              return data.version;
+            }
+            return prevVersion;
+          });
+          
           setLastUpdated(getLocalTime(new Date()));
           setIsConnected(true);
           setErrorCount(0);
@@ -75,14 +92,20 @@ export const useConfigStatus = () => {
           setErrorCount(prev => prev + 1);
         });
     };
+    
+    // Initial fetch
+    fetchConfigStatus().then(data => {
+        setVersion(data.version);
+        setAppliedAt(getLocalTime(data.appliedAtDate));
+        setLastUpdated(getLocalTime(new Date()));
+    });
 
-    updateStatus(); // Initial fetch
     const intervalId = setInterval(updateStatus, 15000); // Poll every 15 seconds
 
     return () => clearInterval(intervalId);
   }, []);
 
-  const appliedAtLabel = appliedAt ? appliedAt.includes('UTC') ? `aplicada às ${appliedAt}` : `aplicada às ${appliedAt} (${localTimeSuffix})` : '';
+  const appliedAtLabel = appliedAt ? `aplicada às ${appliedAt} (${localTimeSuffix})` : '';
 
   return { version, appliedAt: appliedAtLabel, lastUpdated, isConnected, errorCount, localTimeSuffix };
 };
