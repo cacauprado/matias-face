@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -25,16 +26,18 @@ export const useConfigStatus = () => {
   const [lastUpdated, setLastUpdated] = useState<string>("--:--:--");   // heartbeat
   const [isConnected, setIsConnected] = useState(true);
   const [errorCount, setErrorCount] = useState(0);
+  const [localTimeSuffix, setLocalTimeSuffix] = useState("...");
 
   // guarda a última versão já aplicada para comparar sem disparar renders
   const versionRef = useRef<string | null>(null);
 
-  const localTimeSuffix = useMemo(() => {
+  useEffect(() => {
+    // This effect runs only on the client, after hydration
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-      return tz.toLowerCase().includes("utc") ? "UTC" : "local";
+      setLocalTimeSuffix(tz.toLowerCase().includes("utc") ? "UTC" : "local");
     } catch {
-      return "UTC";
+      setLocalTimeSuffix("UTC");
     }
   }, []);
 
@@ -65,9 +68,6 @@ export const useConfigStatus = () => {
     const id = setInterval(refresh, 15000);
     return () => clearInterval(id);
   }, []);
-
-  const appliedAtLabel =
-    version && appliedAt ? `Config ${version}` : "";
 
   const appliedAtFullLabel = 
     version && appliedAt ? `Config ${version} • aplicada às ${appliedAt} (${localTimeSuffix})` : null;
