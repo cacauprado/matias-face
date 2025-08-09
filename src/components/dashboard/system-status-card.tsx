@@ -85,9 +85,10 @@ export function SystemStatusCard({
 
   const getHighlightColor = (pnl: number, percentage: number) => {
     if (Math.abs(pnl) >= 5 && percentage >= 2.0) return 'text-success';
-    if (Math.abs(pnl) < 1 && percentage < 0.2) return 'text-destructive';
+    if (Math.abs(pnl) < 1 && percentage < 0.20) return 'text-destructive';
     return 'text-foreground';
   }
+
 
   return (
     <Card className="col-span-1 md:col-span-2 flex flex-col">
@@ -155,7 +156,7 @@ export function SystemStatusCard({
           </div>
           <div className="space-y-1">
             <span className="text-primary">Pior resultado: <span className="font-code">{performance.worstPair.name}</span></span>
-            <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
+             <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
                 ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(2)}%)
             </div>
           </div>
