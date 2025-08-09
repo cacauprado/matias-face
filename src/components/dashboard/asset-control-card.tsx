@@ -13,7 +13,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { AddAssetDialog } from "./add-asset-dialog";
 import type { Asset } from "@/hooks/use-dashboard-state";
 import { Badge } from "@/components/ui/badge";
@@ -23,10 +23,11 @@ interface AssetControlCardProps {
   onSwitchChange: (id: string, checked: boolean) => void;
   onInputChange: (id: string, field: "risk" | "maxTrades", value: string) => void;
   onAddAsset: (pair: string) => void;
+  onDeleteAsset: (id: string) => void;
   periodLabel: string;
 }
 
-export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onAddAsset, periodLabel }: AssetControlCardProps) {
+export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onAddAsset, onDeleteAsset, periodLabel }: AssetControlCardProps) {
   const [isAddAssetDialogOpen, setIsAddAssetDialogOpen] = useState(false);
 
   const handleAddAssetClick = () => {
@@ -81,6 +82,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                 <TableHead>Máximo de Trades/Dia</TableHead>
                 <TableHead className="text-right">Exposição Atual</TableHead>
                 <TableHead className="text-right">Volume</TableHead>
+                <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -135,6 +137,16 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                   </TableCell>
                    <TableCell className="text-right font-code">${asset.exposure.toFixed(2)}</TableCell>
                   <TableCell className="text-right font-code">${asset.volume.toFixed(2)}</TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onDeleteAsset(asset.id)}
+                      aria-label={`Excluir ${asset.pair}`}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

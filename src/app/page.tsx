@@ -30,6 +30,7 @@ export default function Home() {
     assetData,
     dialogOpen,
     assetLimitDialogOpen,
+    deleteAssetDialogOpen,
     setDialogOpen,
     setAssetLimitDialogOpen,
     handlePauseToggle,
@@ -38,10 +39,13 @@ export default function Home() {
     onSwitchChange,
     onInputChange,
     onAddAsset,
+    onDeleteAsset,
     handleConfirmActivate,
     handleCancelActivate,
     handleConfirmAssetLimit,
     handleCancelAssetLimit,
+    handleConfirmDeleteAsset,
+    handleCancelDeleteAsset,
     getPeriodLabel,
   } = useDashboardState();
   
@@ -59,6 +63,7 @@ export default function Home() {
             onPauseToggle={handlePauseToggle}
             onGranularityChange={onGranularityChange}
             onDateChange={handleDateChange}
+            periodLabel={getPeriodLabel()}
           />
           <RiskManagementCard />
           <AssetControlCard 
@@ -66,6 +71,7 @@ export default function Home() {
             onSwitchChange={onSwitchChange}
             onInputChange={onInputChange}
             onAddAsset={onAddAsset}
+            onDeleteAsset={onDeleteAsset}
             periodLabel={getPeriodLabel()}
           />
           <TradeLogCard />
@@ -97,6 +103,22 @@ export default function Home() {
                 <AlertDialogCancel onClick={handleCancelAssetLimit}>Cancelar</AlertDialogCancel>
                 <AlertDialogAction onClick={handleConfirmAssetLimit} className={cn(buttonVariants({ variant: "destructive" }))}>
                     Continuar
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={deleteAssetDialogOpen} onOpenChange={handleCancelDeleteAsset}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Você tem certeza de que deseja excluir este par de ativos? Esta ação não pode ser desfeita.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={handleCancelDeleteAsset}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleConfirmDeleteAsset} className={cn(buttonVariants({ variant: "destructive" }))}>
+                    Excluir
                 </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>

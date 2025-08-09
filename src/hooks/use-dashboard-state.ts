@@ -88,6 +88,8 @@ export function useDashboardState() {
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
   const [assetLimitDialogOpen, setAssetLimitDialogOpen] = useState(false);
   const [pendingAssetId, setPendingAssetId] = useState<string | null>(null);
+  const [deleteAssetDialogOpen, setDeleteAssetDialogOpen] = useState(false);
+  const [assetToDeleteId, setAssetToDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     const allPaused = assetData.every(asset => !asset.active);
@@ -128,7 +130,7 @@ export function useDashboardState() {
       return granularity;
     }
     if (date?.from && date?.to) {
-      const days = differenceInDays(date.to, date.from);
+      const days = differenceInDays(date.to, date.from) + 1;
       return `${days}d`;
     }
     return "custom";
@@ -156,9 +158,6 @@ export function useDashboardState() {
     }
 
     if (asset.status === 'COOLDOWN') {
-        // Here you would show an alert explaining the cooldown reason.
-        // For now, we just prevent activation.
-        // Maybe open a new dialog for this specific case.
         console.log(`Asset ${id} is in cooldown.`);
         return; 
     }
@@ -261,9 +260,29 @@ export function useDashboardState() {
     }
   };
 
+  const handleDeleteAsset = (id: string) => {
+    setAssetToDeleteId(id);
+    setDeleteAssetDialogOpen(true);
+  };
+
+  const handleConfirmDeleteAsset = () => {
+    if (assetToDeleteId) {
+      setAssetData((prev) => prev.filter((asset) => asset.id !== assetToDeleteId));
+    }
+    setDeleteAssetDialogOpen(false);
+    setAssetToDeleteId(null);
+  };
+
+  const handleCancelDeleteAsset = () => {
+    setDeleteAssetDialogOpen(false);
+    setAssetToDeleteId(null);
+  };
+
   const handleDateChange = (newDate: DateRange | undefined) => {
     setDate(newDate);
-    setGranularity("custom");
+    if (newDate?.from) {
+      setGranularity("custom");
+    }
   }
 
   return {
@@ -275,18 +294,23 @@ export function useDashboardState() {
     assetData,
     dialogOpen,
     assetLimitDialogOpen,
+    deleteAssetDialogOpen,
     setDialogOpen,
     setAssetLimitDialogOpen,
+    setDeleteAssetDialogOpen,
     handlePauseToggle,
     onGranularityChange: setGranularity,
     handleDateChange,
     onSwitchChange: handleSwitchChange,
     onInputChange: handleInputChange,
     onAddAsset: handleAddAsset,
+    onDeleteAsset: handleDeleteAsset,
     handleConfirmActivate,
     handleCancelActivate,
     handleConfirmAssetLimit,
     handleCancelAssetLimit,
+    handleConfirmDeleteAsset,
+    handleCancelDeleteAsset,
     getPeriodLabel,
   };
 }
