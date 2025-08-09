@@ -149,13 +149,13 @@ export function SystemStatusCard({
         <div className="grid grid-cols-3 gap-x-4 pt-2 text-xs">
           <div className="space-y-1">
             <span className="text-primary">Melhor resultado: <span className="font-code">{performance.bestPair.name}</span></span>
-            <div className={cn("font-code font-semibold", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
+            <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
                 +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(2)}%)
             </div>
           </div>
           <div className="space-y-1">
             <span className="text-primary">Pior resultado: <span className="font-code">{performance.worstPair.name}</span></span>
-            <div className={cn("font-code font-semibold", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
+            <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
                 ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(2)}%)
             </div>
           </div>
