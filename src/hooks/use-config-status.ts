@@ -7,6 +7,7 @@ import { format } from 'date-fns';
 interface ConfigStatus {
   version: string;
   appliedAt: string;
+  appliedAtDate: Date;
 }
 
 // Mock service call
@@ -14,12 +15,13 @@ const fetchConfigStatus = async (): Promise<ConfigStatus> => {
   // Simulate network latency
   await new Promise(resolve => setTimeout(resolve, 300));
   
-  // Simulate changing data
-  const mockVersion = `v${Math.floor(Math.random() * 5) + 48}`; // v48 to v52
   const now = new Date();
+  const mockVersion = `v${Math.floor(Math.random() * 5) + 48}`; // v48 to v52
+  
+  // A API sempre retorna o timestamp em UTC
   const mockAppliedAt = format(now, 'HH:mm:ss');
 
-  return { version: mockVersion, appliedAt: mockAppliedAt };
+  return { version: mockVersion, appliedAt: mockAppliedAt, appliedAtDate: now };
 };
 
 
@@ -30,13 +32,24 @@ export const useConfigStatus = () => {
   const [isConnected, setIsConnected] = useState(true);
   const [errorCount, setErrorCount] = useState(0);
 
+  const getLocalTime = (date: Date) => {
+    try {
+        // Tenta obter o fuso horário local e formatar
+        return format(date, 'HH:mm:ss');
+    } catch (e) {
+        // Fallback para UTC se houver erro
+        return `${format(date, 'HH:mm:ss')} UTC`;
+    }
+  }
+
   useEffect(() => {
     const updateStatus = () => {
       fetchConfigStatus()
         .then(data => {
           setVersion(data.version);
-          setAppliedAt(data.appliedAt);
-          setLastUpdated(format(new Date(), 'HH:mm:ss'));
+          // Formata o timestamp da API para o horário local
+          setAppliedAt(getLocalTime(data.appliedAtDate));
+          setLastUpdated(getLocalTime(new Date()));
           setIsConnected(true);
           setErrorCount(0);
         })
@@ -53,5 +66,7 @@ export const useConfigStatus = () => {
     return () => clearInterval(intervalId);
   }, []);
 
-  return { version, appliedAt, lastUpdated, isConnected, errorCount };
+  const appliedAtLabel = appliedAt ? appliedAt.includes('UTC') ? `aplicada às ${appliedAt}` : `aplicada às ${appliedAt} (local)` : '';
+
+  return { version, appliedAt: appliedAtLabel, lastUpdated, isConnected, errorCount };
 };
