@@ -12,66 +12,23 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 
-const initialAssets = [
-  {
-    id: "BTC/USDT",
-    pair: "BTC/USDT",
-    pl24h: 150.25,
-    tradesToday: 4,
-    active: true,
-    risk: 1.5,
-    maxTrades: 10,
-  },
-  {
-    id: "ETH/USDT",
-    pair: "ETH/USDT",
-    pl24h: -35.5,
-    tradesToday: 2,
-    active: true,
-    risk: 2.0,
-    maxTrades: 8,
-  },
-  {
-    id: "SOL/USDT",
-    pair: "SOL/USDT",
-    pl24h: 88.0,
-    tradesToday: 7,
-    active: false,
-    risk: 1.0,
-    maxTrades: 15,
-  },
-  {
-    id: "ADA/USDT",
-    pair: "ADA/USDT",
-    pl24h: 12.7,
-    tradesToday: 11,
-    active: true,
-    risk: 0.75,
-    maxTrades: 20,
-  },
-];
+interface Asset {
+  id: string;
+  pair: string;
+  pl24h: number;
+  tradesToday: number;
+  active: boolean;
+  risk: number;
+  maxTrades: number;
+}
 
-export function AssetControlCard() {
-  const [assetData, setAssetData] = React.useState(initialAssets);
+interface AssetControlCardProps {
+  assetData: Asset[];
+  onSwitchChange: (id: string, checked: boolean) => void;
+  onInputChange: (id: string, field: "risk" | "maxTrades", value: string) => void;
+}
 
-  const handleSwitchChange = (id: string, checked: boolean) => {
-    setAssetData((prev) =>
-      prev.map((asset) => (asset.id === id ? { ...asset, active: checked } : asset))
-    );
-  };
-
-  const handleInputChange = (
-    id: string,
-    field: "risk" | "maxTrades",
-    value: string
-  ) => {
-    const numValue = parseFloat(value);
-    setAssetData((prev) =>
-      prev.map((asset) =>
-        asset.id === id ? { ...asset, [field]: isNaN(numValue) ? 0 : numValue } : asset
-      )
-    );
-  };
+export function AssetControlCard({ assetData, onSwitchChange, onInputChange }: AssetControlCardProps) {
 
   return (
     <Card className="col-span-1 md:col-span-4">
@@ -108,7 +65,7 @@ export function AssetControlCard() {
                   <TableCell className="flex justify-center">
                     <Switch
                       checked={asset.active}
-                      onCheckedChange={(checked) => handleSwitchChange(asset.id, checked)}
+                      onCheckedChange={(checked) => onSwitchChange(asset.id, checked)}
                       aria-label={`Ativar/Pausar ${asset.pair}`}
                     />
                   </TableCell>
@@ -116,7 +73,7 @@ export function AssetControlCard() {
                     <Input
                       type="number"
                       value={asset.risk}
-                      onChange={(e) => handleInputChange(asset.id, "risk", e.target.value)}
+                      onChange={(e) => onInputChange(asset.id, "risk", e.target.value)}
                       className="w-24 font-code bg-background/50"
                       step="0.1"
                     />
@@ -126,7 +83,7 @@ export function AssetControlCard() {
                       type="number"
                       value={asset.maxTrades}
                       onChange={(e) =>
-                        handleInputChange(asset.id, "maxTrades", e.target.value)
+                        onInputChange(asset.id, "maxTrades", e.target.value)
                       }
                       className="w-24 font-code bg-background/50"
                       step="1"

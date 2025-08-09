@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -14,27 +14,26 @@ import type { DateRange } from "react-day-picker";
 
 type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO" | "PARANDO...";
 
-export function SystemStatusCard() {
-  const [isPaused, setIsPaused] = useState(false);
-  const [status, setStatus] = useState<Status>("OPERANDO");
-  const [granularity, setGranularity] = useState("24h");
-  const [date, setDate] = useState<DateRange | undefined>({
-    from: new Date(),
-    to: addDays(new Date(), 7),
-  });
+interface SystemStatusCardProps {
+  isPaused: boolean;
+  status: Status;
+  granularity: string;
+  date: DateRange | undefined;
+  onPauseToggle: (checked: boolean) => void;
+  onGranularityChange: (value: string) => void;
+  onDateChange: Dispatch<SetStateAction<DateRange | undefined>>;
+}
 
-  useEffect(() => {
-    if (isPaused && status !== "PAUSADO - MANUALMENTE") {
-      setStatus("PARANDO...");
-      const timer = setTimeout(() => {
-        setStatus("PAUSADO - MANUALMENTE");
-      }, 1500); // Simula o tempo para parar
-      return () => clearTimeout(timer);
-    } else if (!isPaused && status !== "OPERANDO") {
-      setStatus("OPERANDO");
-    }
-  }, [isPaused]);
-
+export function SystemStatusCard({
+  isPaused,
+  status,
+  granularity,
+  date,
+  onPauseToggle,
+  onGranularityChange,
+  onDateChange,
+}: SystemStatusCardProps) {
+  
   const getStatusVariant = (
     status: Status
   ): "default" | "destructive" | "secondary" => {
@@ -42,10 +41,13 @@ export function SystemStatusCard() {
       case "OPERANDO":
         return "default";
       case "ERRO":
+        return "destructive";
       case "PARANDO...":
         return "destructive";
       case "PAUSADO - DDL":
       case "PAUSADO - MANUALMENTE":
+        return "secondary";
+      default:
         return "secondary";
     }
   };
@@ -54,6 +56,8 @@ export function SystemStatusCard() {
     switch (status) {
       case "PAUSADO - DDL":
         return "bg-orange-500 text-black hover:bg-orange-500/80";
+      case "PAUSADO - MANUALMENTE":
+        return "bg-muted text-muted-foreground hover:bg-muted/80";
       default:
         return "";
     }
@@ -64,10 +68,6 @@ export function SystemStatusCard() {
     { label: "Profit Factor (7d)", value: "2.13", isPositive: null },
     { label: "Taxa de Sucesso (7d)", value: "68%", isPositive: null },
   ];
-
-  const handlePauseToggle = (checked: boolean) => {
-    setIsPaused(checked);
-  };
 
   return (
     <Card className="col-span-1 md:col-span-2 flex flex-col">
@@ -88,7 +88,7 @@ export function SystemStatusCard() {
             <Switch
               id="kill-switch"
               checked={isPaused}
-              onCheckedChange={handlePauseToggle}
+              onCheckedChange={onPauseToggle}
               aria-label="Pausar todas as operações"
             />
             <Label htmlFor="kill-switch" className="text-muted-foreground">
@@ -116,7 +116,7 @@ export function SystemStatusCard() {
         </div>
       </CardContent>
       <CardFooter className="flex-wrap gap-2 justify-center">
-        <Tabs value={granularity} onValueChange={setGranularity} className="flex-shrink-0">
+        <Tabs value={granularity} onValueChange={onGranularityChange} className="flex-shrink-0">
           <TabsList>
             <TabsTrigger value="12h">12h</TabsTrigger>
             <TabsTrigger value="24h">24h</TabsTrigger>
@@ -154,7 +154,7 @@ export function SystemStatusCard() {
               mode="range"
               defaultMonth={date?.from}
               selected={date}
-              onSelect={setDate}
+              onSelect={onDateChange}
               numberOfMonths={2}
               disabled={(day) =>
                 (date?.from && !date.to && addDays(date.from, 180) < day) ||
