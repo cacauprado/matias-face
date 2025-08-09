@@ -79,6 +79,12 @@ export function SystemStatusCard({
       totalTrades: 152
   }
 
+  const getHighlightColor = (pnl: number, percentage: number) => {
+    if (Math.abs(pnl) >= 5 && percentage >= 2.0) return 'text-success';
+    if (Math.abs(pnl) < 1 && percentage < 0.2) return 'text-destructive';
+    return 'text-foreground';
+  }
+
   return (
     <Card className="col-span-1 md:col-span-2 flex flex-col">
       <CardHeader>
@@ -138,15 +144,15 @@ export function SystemStatusCard({
         </div>
         <div className="grid grid-cols-3 gap-x-4 pt-2 text-xs">
           <div className="space-y-1">
-            <span className="text-muted-foreground">Melhor par: <span className="font-bold text-primary font-code">{performance.bestPair.name}</span></span>
-            <div className="font-bold text-success font-code">
-                +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(1)}%)
+            <span className="text-primary">Melhor resultado: <span className="font-code">{performance.bestPair.name}</span></span>
+            <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
+                +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(2)}%)
             </div>
           </div>
           <div className="space-y-1">
-            <span className="text-muted-foreground">Pior par: <span className="font-bold text-secondary-foreground font-code">{performance.worstPair.name}</span></span>
-            <div className="font-bold text-secondary-foreground font-code">
-                ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(1)}%)
+            <span className="text-primary">Pior resultado: <span className="font-code">{performance.worstPair.name}</span></span>
+            <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
+                ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(2)}%)
             </div>
           </div>
           <div className="space-y-1">

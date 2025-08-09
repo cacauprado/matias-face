@@ -164,5 +164,3 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
     </>
   );
 }
-
-    

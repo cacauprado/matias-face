@@ -5,10 +5,11 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { HelpCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const riskData = {
-  dailyDrawdown: { current: 2.1, max: 4.0 },
-  monthlyDrawdown: { current: 5.5, max: 12.0 },
+  dailyDrawdown: { current: 3.5, max: 4.0 }, // 87.5%
+  monthlyDrawdown: { current: 8.5, max: 12.0 }, // ~70.8%
   totalExposure: "$15,430.00",
   openPositions: { current: 2, max: 3 },
   mlStatus: "Ativo",
@@ -18,6 +19,16 @@ const riskData = {
 export function RiskManagementCard() {
   const dailyProgress = (riskData.dailyDrawdown.current / riskData.dailyDrawdown.max) * 100;
   const monthlyProgress = (riskData.monthlyDrawdown.current / riskData.monthlyDrawdown.max) * 100;
+
+  const getProgressColorClass = (progress: number) => {
+    if (progress >= 85) {
+      return "bg-destructive";
+    }
+    if (progress >= 70) {
+      return "bg-yellow-500"; // warning
+    }
+    return "bg-primary";
+  };
 
   return (
     <Card className="col-span-1 md:col-span-2">
@@ -58,7 +69,7 @@ export function RiskManagementCard() {
               {riskData.dailyDrawdown.max.toFixed(2)}%
             </span>
           </div>
-          <Progress id="dd-daily" value={dailyProgress} />
+          <Progress id="dd-daily" value={dailyProgress} className={cn(getProgressColorClass(dailyProgress))} />
         </div>
         <div>
           <div className="flex justify-between items-end mb-1">
@@ -80,7 +91,7 @@ export function RiskManagementCard() {
               {riskData.monthlyDrawdown.max.toFixed(2)}%
             </span>
           </div>
-          <Progress id="dd-monthly" value={monthlyProgress} />
+          <Progress id="dd-monthly" value={monthlyProgress} className={cn(getProgressColorClass(monthlyProgress))} />
         </div>
         <div className="grid grid-cols-2 gap-4 pt-2">
           <div className="flex flex-col">
@@ -116,5 +127,3 @@ export function RiskManagementCard() {
     </Card>
   );
 }
-
-    
