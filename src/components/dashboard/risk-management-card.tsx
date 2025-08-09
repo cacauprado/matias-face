@@ -121,7 +121,7 @@ export function RiskManagementCard() {
                 {formatCurrency(riskData.totalExposure.value)}
                 </p>
                 <span className="text-sm text-muted-foreground font-code">
-                    ({riskData.totalExposure.percentage}%) • Limite: {riskData.totalExposure.limitPercentage}%
+                    ({riskData.totalExposure.percentage}%)
                 </span>
             </div>
           </div>
