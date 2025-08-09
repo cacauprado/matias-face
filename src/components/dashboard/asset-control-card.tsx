@@ -28,13 +28,12 @@ interface Asset {
 
 interface AssetControlCardProps {
   assetData: Asset[];
-  periodLabel: string;
   onSwitchChange: (id: string, checked: boolean) => void;
   onInputChange: (id: string, field: "risk" | "maxTrades", value: string) => void;
   onAddAsset: (pair: string) => void;
 }
 
-export function AssetControlCard({ assetData, periodLabel, onSwitchChange, onInputChange, onAddAsset }: AssetControlCardProps) {
+export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onAddAsset }: AssetControlCardProps) {
   const [isAddAssetDialogOpen, setIsAddAssetDialogOpen] = useState(false);
 
   const handleAddAssetClick = () => {
@@ -68,8 +67,8 @@ export function AssetControlCard({ assetData, periodLabel, onSwitchChange, onInp
             <TableHeader>
               <TableRow>
                 <TableHead>Par</TableHead>
-                <TableHead className="text-right">P&L ({periodLabel})</TableHead>
-                <TableHead className="text-center">Trades ({periodLabel})</TableHead>
+                <TableHead className="text-right">P&L</TableHead>
+                <TableHead className="text-center">Trades</TableHead>
                 <TableHead className="text-center">Ativar/Pausar</TableHead>
                 <TableHead>Risco por Trade (%)</TableHead>
                 <TableHead>Máximo de Trades/Dia</TableHead>

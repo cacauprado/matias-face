@@ -6,7 +6,6 @@ import { SystemStatusCard } from "@/components/dashboard/system-status-card";
 import { RiskManagementCard } from "@/components/dashboard/risk-management-card";
 import { AssetControlCard } from "@/components/dashboard/asset-control-card";
 import { TradeLogCard } from "@/components/dashboard/trade-log-card";
-import { differenceInDays } from "date-fns";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -45,19 +44,6 @@ export default function Home() {
     handleCancelAssetLimit,
   } = useDashboardState();
   
-  const periodLabel = (() => {
-    if (granularity !== 'custom' || !date?.from) {
-      // For predefined periods, return the value directly (e.g., '24h', '7d')
-      return granularity;
-    }
-    // For custom dates, calculate the difference
-    if (date.to) {
-      const days = differenceInDays(date.to, date.from) + 1;
-      return `${days}d`;
-    }
-    // If only the start date is selected
-    return '1d';
-  })();
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -69,7 +55,6 @@ export default function Home() {
             status={status}
             granularity={granularity}
             date={date}
-            periodLabel={periodLabel}
             onPauseToggle={handlePauseToggle}
             onGranularityChange={onGranularityChange}
             onDateChange={handleDateChange}
@@ -77,7 +62,6 @@ export default function Home() {
           <RiskManagementCard />
           <AssetControlCard 
             assetData={assetData}
-            periodLabel={periodLabel}
             onSwitchChange={onSwitchChange}
             onInputChange={onInputChange}
             onAddAsset={onAddAsset}
