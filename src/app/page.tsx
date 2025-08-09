@@ -75,14 +75,8 @@ export default function Home() {
               onGranularityChange={onGranularityChange}
               onDateChange={handleDateChange}
               periodLabel={periodLabel}
+              isCustomRange={!!isCustomRange}
             />
-            {isCustomRange && (
-                <div className="flex justify-center -mt-4">
-                    <Badge variant="outline" className="text-sm font-medium">
-                        {format(date.from!, "dd MMM, yyyy", { locale: ptBR })} — {format(date.to!, "dd MMM, yyyy", { locale: ptBR })}
-                    </Badge>
-                </div>
-            )}
           </div>
           <RiskManagementCard />
           <AssetControlCard 

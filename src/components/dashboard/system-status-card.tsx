@@ -1,6 +1,8 @@
 
 "use client";
 import type { Dispatch, SetStateAction } from "react";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -26,6 +28,7 @@ interface SystemStatusCardProps {
   onGranularityChange: (value: string) => void;
   onDateChange: Dispatch<SetStateAction<DateRange | undefined>>;
   periodLabel: string;
+  isCustomRange: boolean;
 }
 
 export function SystemStatusCard({
@@ -36,7 +39,8 @@ export function SystemStatusCard({
   onPauseToggle,
   onGranularityChange,
   onDateChange,
-  periodLabel
+  periodLabel,
+  isCustomRange,
 }: SystemStatusCardProps) {
   const { formatCurrency } = useCurrency();
 
@@ -86,14 +90,12 @@ export function SystemStatusCard({
       totalTrades: 152
   }
 
-  const getHighlightColor = (pnl: number, percentage: number) => {
-    const absPnl = Math.abs(pnl);
-    
-    if (absPnl >= 5 && percentage >= 2.00) {
-      return 'text-success';
+  const getHighlightColor = (pnl: number) => {
+    if (pnl >= 5) {
+        return 'text-success';
     }
-    if (absPnl < 1 && percentage < 0.20) {
-      return 'text-destructive';
+    if (pnl < 0) {
+        return 'text-destructive';
     }
     return 'text-foreground';
   };
@@ -164,13 +166,13 @@ export function SystemStatusCard({
         <div className="grid grid-cols-3 gap-x-4 pt-2 text-sm">
            <div className="flex flex-col">
               <span className="text-primary font-body">Melhor resultado: {performance.bestPair.name}</span>
-               <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
+               <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl))}>
                    {performance.bestPair.pnl >= 0 ? "+" : ""}{formatCurrency(performance.bestPair.pnl)} ({performance.bestPair.percentage.toFixed(2)}%)
               </div>
             </div>
             <div className="flex flex-col">
               <span className="text-primary font-body">Pior resultado: {performance.worstPair.name}</span>
-              <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
+              <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl))}>
                   {formatCurrency(performance.worstPair.pnl)} ({performance.worstPair.percentage.toFixed(2)}%)
               </div>
             </div>
@@ -182,7 +184,7 @@ export function SystemStatusCard({
             </div>
         </div>
       </CardContent>
-      <CardFooter className="flex flex-col gap-2">
+      <CardFooter className="flex flex-col items-center gap-2">
           <Tabs value={granularity} onValueChange={onGranularityChange} className="w-full flex justify-center">
             <TabsList>
                 <TabsTrigger value="12h">12h</TabsTrigger>
@@ -218,6 +220,13 @@ export function SystemStatusCard({
                 </Popover>
             </TabsList>
           </Tabs>
+          {isCustomRange && date?.from && (
+             <div className="flex justify-center mt-2">
+                 <Badge variant="outline" className="text-sm font-medium">
+                     {format(date.from, "dd MMM, yyyy", { locale: ptBR })} — {date.to ? format(date.to, "dd MMM, yyyy", { locale: ptBR }) : '...'}
+                 </Badge>
+             </div>
+         )}
       </CardFooter>
     </Card>
   );
