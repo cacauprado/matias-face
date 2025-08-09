@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -12,7 +12,7 @@ import { addDays, format } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 
-type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO";
+type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO" | "PARANDO...";
 
 export function SystemStatusCard() {
   const [isPaused, setIsPaused] = useState(false);
@@ -23,6 +23,18 @@ export function SystemStatusCard() {
     to: addDays(new Date(), 7),
   });
 
+  useEffect(() => {
+    if (isPaused && status !== "PAUSADO - MANUALMENTE") {
+      setStatus("PARANDO...");
+      const timer = setTimeout(() => {
+        setStatus("PAUSADO - MANUALMENTE");
+      }, 1500); // Simula o tempo para parar
+      return () => clearTimeout(timer);
+    } else if (!isPaused && status !== "OPERANDO") {
+      setStatus("OPERANDO");
+    }
+  }, [isPaused]);
+
   const getStatusVariant = (
     status: Status
   ): "default" | "destructive" | "secondary" => {
@@ -30,6 +42,7 @@ export function SystemStatusCard() {
       case "OPERANDO":
         return "default";
       case "ERRO":
+      case "PARANDO...":
         return "destructive";
       case "PAUSADO - DDL":
       case "PAUSADO - MANUALMENTE":
@@ -52,6 +65,10 @@ export function SystemStatusCard() {
     { label: "Taxa de Sucesso (7d)", value: "68%", isPositive: null },
   ];
 
+  const handlePauseToggle = (checked: boolean) => {
+    setIsPaused(checked);
+  };
+
   return (
     <Card className="col-span-1 md:col-span-2 flex flex-col">
       <CardHeader>
@@ -71,7 +88,7 @@ export function SystemStatusCard() {
             <Switch
               id="kill-switch"
               checked={isPaused}
-              onCheckedChange={setIsPaused}
+              onCheckedChange={handlePauseToggle}
               aria-label="Pausar todas as operações"
             />
             <Label htmlFor="kill-switch" className="text-muted-foreground">
