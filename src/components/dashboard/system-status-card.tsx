@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { addDays, format } from "date-fns";
+import { format } from "date-fns";
 import { Calendar as CalendarIcon, HelpCircle } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -24,6 +24,7 @@ interface SystemStatusCardProps {
   onPauseToggle: (checked: boolean) => void;
   onGranularityChange: (value: string) => void;
   onDateChange: Dispatch<SetStateAction<DateRange | undefined>>;
+  periodLabel: string;
 }
 
 export function SystemStatusCard({
@@ -34,6 +35,7 @@ export function SystemStatusCard({
   onPauseToggle,
   onGranularityChange,
   onDateChange,
+  periodLabel,
 }: SystemStatusCardProps) {
   
   const getStatusVariant = (
@@ -101,7 +103,7 @@ export function SystemStatusCard({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
           {metrics.map((metric) => (
             <div key={metric.label}>
-              <p className="text-sm text-muted-foreground flex items-center justify-center gap-1.5">
+              <div className="text-sm text-muted-foreground flex items-center justify-center gap-1.5">
                 {metric.label}
                 <TooltipProvider>
                     <Tooltip>
@@ -113,7 +115,7 @@ export function SystemStatusCard({
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
-              </p>
+              </div>
               <p
                 className={`font-headline text-3xl font-bold ${
                   metric.isPositive === true
