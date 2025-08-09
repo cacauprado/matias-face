@@ -103,92 +103,90 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
         </Button>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-center">Par</TableHead>
-                <TableHead className="text-center">Status</TableHead>
-                <TableHead className="text-center">{plHeader}</TableHead>
-                <TableHead className="text-center">{tradesHeader}</TableHead>
-                <TableHead className="text-center">Ativar/Pausar</TableHead>
-                <TableHead className="text-center">Risco por Trade (%)</TableHead>
-                <TableHead className="text-center">Máximo de Trades/Dia</TableHead>
-                <TableHead className="text-center">Exposição Atual</TableHead>
-                <TableHead className="text-center">Volume (24h)</TableHead>
-                <TableHead className="text-center">Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {assetData.map((asset) => (
-                <TableRow key={asset.id}>
-                  <TableCell className="font-medium font-code">{asset.pair}</TableCell>
-                  <TableCell>
-                    {renderStatus(asset)}
-                  </TableCell>
-                  <TableCell
-                    className={`text-center font-code ${
-                      asset.pl24h >= 0 ? "text-success" : "text-destructive"
-                    }`}
-                  >
-                    {asset.pl24h >= 0 ? "+" : ""}{formatCurrency(asset.pl24h, { compact: true })}
-                  </TableCell>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="text-center">Par</TableHead>
+              <TableHead className="text-center">Status</TableHead>
+              <TableHead className="text-center">{plHeader}</TableHead>
+              <TableHead className="text-center">{tradesHeader}</TableHead>
+              <TableHead className="text-center">Ativar/Pausar</TableHead>
+              <TableHead className="text-center">Risco por Trade (%)</TableHead>
+              <TableHead className="text-center">Máximo de Trades/Dia</TableHead>
+              <TableHead className="text-center">Exposição Atual</TableHead>
+              <TableHead className="text-center">Volume (24h)</TableHead>
+              <TableHead className="text-center">Ações</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {assetData.map((asset) => (
+              <TableRow key={asset.id}>
+                <TableCell className="font-medium font-code">{asset.pair}</TableCell>
+                <TableCell className="text-center">
+                  {renderStatus(asset)}
+                </TableCell>
+                <TableCell
+                  className={`text-center font-code ${
+                    asset.pl24h >= 0 ? "text-success" : "text-destructive"
+                  }`}
+                >
+                  {asset.pl24h >= 0 ? "+" : ""}{formatCurrency(asset.pl24h, { compact: true })}
+                </TableCell>
+                <TableCell className="text-center font-code">
+                  {asset.tradesToday}
+                </TableCell>
+                <TableCell className="flex justify-center">
+                  <Switch
+                    checked={asset.active}
+                    onCheckedChange={(checked) => onSwitchChange(asset.id, checked)}
+                    disabled={asset.status === 'COOLDOWN'}
+                    aria-label={`Ativar/Pausar ${asset.pair}`}
+                  />
+                </TableCell>
+                <TableCell className="text-center">
+                  <Input
+                    type="number"
+                    value={asset.risk}
+                    onChange={(e) => onInputChange(asset.id, "risk", e.target.value)}
+                    className="w-20 font-code bg-background/50 mx-auto"
+                    step="0.25"
+                    min="0.25"
+                    max="1.00"
+                  />
+                </TableCell>
+                <TableCell className="text-center">
+                  <Input
+                    type="number"
+                    value={asset.maxTrades}
+                    onChange={(e) =>
+                      onInputChange(asset.id, "maxTrades", e.target.value)
+                    }
+                    className="w-20 font-code bg-background/50 mx-auto"
+                    step="1"
+                    min="1"
+                  />
+                </TableCell>
                   <TableCell className="text-center font-code">
-                    {asset.tradesToday}
+                    <div className="flex flex-col items-center">
+                      <span>{formatCurrency(asset.exposure)}</span>
+                      {asset.exposure > 0 && <span className="text-xs text-muted-foreground">({asset.exposurePercentageOfPairCap}% do cap/par)</span>}
+                    </div>
                   </TableCell>
-                  <TableCell className="flex justify-center">
-                    <Switch
-                      checked={asset.active}
-                      onCheckedChange={(checked) => onSwitchChange(asset.id, checked)}
-                      disabled={asset.status === 'COOLDOWN'}
-                      aria-label={`Ativar/Pausar ${asset.pair}`}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Input
-                      type="number"
-                      value={asset.risk}
-                      onChange={(e) => onInputChange(asset.id, "risk", e.target.value)}
-                      className="w-20 font-code bg-background/50"
-                      step="0.25"
-                      min="0.25"
-                      max="1.00"
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Input
-                      type="number"
-                      value={asset.maxTrades}
-                      onChange={(e) =>
-                        onInputChange(asset.id, "maxTrades", e.target.value)
-                      }
-                      className="w-20 font-code bg-background/50"
-                      step="1"
-                      min="1"
-                    />
-                  </TableCell>
-                   <TableCell className="text-right font-code">
-                     <div className="flex flex-col items-end">
-                       <span>{formatCurrency(asset.exposure)}</span>
-                       {asset.exposure > 0 && <span className="text-xs text-muted-foreground">({asset.exposurePercentageOfPairCap}% do cap/par)</span>}
-                     </div>
-                   </TableCell>
-                  <TableCell className="text-right font-code">{formatCurrency(asset.volume)}</TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onDeleteAsset(asset.id)}
-                      aria-label={`Excluir ${asset.pair}`}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                <TableCell className="text-center font-code">{formatCurrency(asset.volume)}</TableCell>
+                <TableCell className="text-center">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onDeleteAsset(asset.id)}
+                    aria-label={`Excluir ${asset.pair}`}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
     <AddAssetDialog 
