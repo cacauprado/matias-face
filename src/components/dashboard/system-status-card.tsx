@@ -86,11 +86,13 @@ export function SystemStatusCard({
       totalTrades: 152
   }
 
-  const getHighlightColor = (pnl: number) => {
-    if (pnl >= 5) {
+  const getHighlightColor = (pnl: number, percentage: number) => {
+    const absPnl = Math.abs(pnl);
+    
+    if (absPnl >= 5 && percentage >= 2.00) {
       return 'text-success';
     }
-    if (pnl < 0) {
+    if (absPnl < 1 && percentage < 0.20) {
       return 'text-destructive';
     }
     return 'text-foreground';
@@ -162,17 +164,17 @@ export function SystemStatusCard({
         <div className="grid grid-cols-3 gap-x-4 pt-2 text-sm">
            <div className="flex flex-col">
               <span className="text-primary font-body">Melhor resultado: {performance.bestPair.name}</span>
-               <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl))}>
+               <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
                    {performance.bestPair.pnl >= 0 ? "+" : ""}{formatCurrency(performance.bestPair.pnl)} ({performance.bestPair.percentage.toFixed(2)}%)
               </div>
             </div>
             <div className="flex flex-col">
               <span className="text-primary font-body">Pior resultado: {performance.worstPair.name}</span>
-              <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl))}>
+              <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
                   {formatCurrency(performance.worstPair.pnl)} ({performance.worstPair.percentage.toFixed(2)}%)
               </div>
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col items-end">
               <span className="text-muted-foreground font-body">{totalTradesLabel}</span>
               <div className="font-bold text-foreground font-code">
                   {performance.totalTrades}

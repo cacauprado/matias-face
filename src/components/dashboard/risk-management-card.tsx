@@ -10,7 +10,7 @@ import { useCurrency } from "@/hooks/use-currency";
 const riskData = {
   dailyDrawdown: { current: 3.5, max: 4.0 }, // 87.5%
   monthlyDrawdown: { current: 8.5, max: 12.0 }, // ~70.8%
-  totalExposure: 15430.00,
+  totalExposure: { value: 15430.00, percentage: 38, limitPercentage: 40 },
   openPositions: { current: 2, max: 3 },
   mlStatus: "Ativo",
   consecutiveLosses: { current: 1, max: 3 }
@@ -116,9 +116,14 @@ export function RiskManagementCard() {
                     </Tooltip>
                 </TooltipProvider>
               </div>
-            <p className="font-headline text-2xl font-bold">
-              {formatCurrency(riskData.totalExposure)}
-            </p>
+            <div className="flex items-baseline gap-2">
+                <p className="font-headline text-2xl font-bold">
+                {formatCurrency(riskData.totalExposure.value)}
+                </p>
+                <span className="text-sm text-muted-foreground font-code">
+                    ({riskData.totalExposure.percentage}%) • Limite: {riskData.totalExposure.limitPercentage}%
+                </span>
+            </div>
           </div>
           <div className="flex flex-col">
             <p className="text-sm text-muted-foreground">Posições Abertas</p>

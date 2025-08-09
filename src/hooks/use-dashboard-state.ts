@@ -20,6 +20,7 @@ export interface Asset {
   risk: number;
   maxTrades: number;
   exposure: number;
+  exposurePercentageOfPairCap: number;
   volume: number;
 }
 
@@ -34,6 +35,7 @@ const initialAssets: Asset[] = [
     risk: 1.0,
     maxTrades: 10,
     exposure: 12500,
+    exposurePercentageOfPairCap: 31,
     volume: 500000,
   },
   {
@@ -49,6 +51,7 @@ const initialAssets: Asset[] = [
     risk: 1.0,
     maxTrades: 8,
     exposure: 2500,
+    exposurePercentageOfPairCap: 15,
     volume: 250000,
   },
   {
@@ -61,6 +64,7 @@ const initialAssets: Asset[] = [
     risk: 0.75,
     maxTrades: 15,
     exposure: 500,
+    exposurePercentageOfPairCap: 5,
     volume: 80000,
   },
   {
@@ -73,6 +77,7 @@ const initialAssets: Asset[] = [
     risk: 0.5,
     maxTrades: 20,
     exposure: 0,
+    exposurePercentageOfPairCap: 0,
     volume: 40000,
   },
 ];
@@ -283,6 +288,7 @@ export function useDashboardState() {
       maxTrades: 10,
       status: 'OPERANDO',
       exposure: 0,
+      exposurePercentageOfPairCap: 0,
       volume: 0,
     };
     const activeAssetsCount = assetData.filter(asset => asset.active).length;

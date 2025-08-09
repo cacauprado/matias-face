@@ -167,7 +167,12 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                       min="1"
                     />
                   </TableCell>
-                   <TableCell className="text-right font-code">{formatCurrency(asset.exposure)}</TableCell>
+                   <TableCell className="text-right font-code">
+                     <div className="flex flex-col items-end">
+                       <span>{formatCurrency(asset.exposure)}</span>
+                       {asset.exposure > 0 && <span className="text-xs text-muted-foreground">({asset.exposurePercentageOfPairCap}% do cap/par)</span>}
+                     </div>
+                   </TableCell>
                   <TableCell className="text-right font-code">{formatCurrency(asset.volume)}</TableCell>
                   <TableCell className="text-right">
                     <Button
