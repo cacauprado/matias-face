@@ -107,16 +107,16 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Par</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead className="text-center">Par</TableHead>
+                <TableHead className="text-center">Status</TableHead>
                 <TableHead className="text-center">{plHeader}</TableHead>
                 <TableHead className="text-center">{tradesHeader}</TableHead>
                 <TableHead className="text-center">Ativar/Pausar</TableHead>
-                <TableHead>Risco por Trade (%)</TableHead>
-                <TableHead>Máximo de Trades/Dia</TableHead>
-                <TableHead className="text-right">Exposição Atual</TableHead>
-                <TableHead className="text-right">Volume (24h)</TableHead>
-                <TableHead className="text-right">Ações</TableHead>
+                <TableHead className="text-center">Risco por Trade (%)</TableHead>
+                <TableHead className="text-center">Máximo de Trades/Dia</TableHead>
+                <TableHead className="text-center">Exposição Atual</TableHead>
+                <TableHead className="text-center">Volume (24h)</TableHead>
+                <TableHead className="text-center">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
