@@ -1,15 +1,27 @@
 "use client";
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { addDays, format } from "date-fns";
+import { Calendar as CalendarIcon } from "lucide-react";
+import type { DateRange } from "react-day-picker";
 
 type Status = "OPERANDO" | "PAUSADO - DDL" | "PAUSADO - MANUALMENTE" | "ERRO";
 
 export function SystemStatusCard() {
   const [isPaused, setIsPaused] = useState(false);
   const [status, setStatus] = useState<Status>("OPERANDO");
+  const [granularity, setGranularity] = useState("24h");
+  const [date, setDate] = useState<DateRange | undefined>({
+    from: new Date(),
+    to: addDays(new Date(), 7),
+  });
 
   const getStatusVariant = (
     status: Status
@@ -35,17 +47,17 @@ export function SystemStatusCard() {
   };
 
   const metrics = [
-    { label: "P&L Total (24h)", value: "+$1,250.75", isPositive: true },
+    { label: `P&L Total (${granularity})`, value: "+$1,250.75", isPositive: true },
     { label: "Profit Factor (7d)", value: "2.13", isPositive: null },
     { label: "Taxa de Sucesso (7d)", value: "68%", isPositive: null },
   ];
 
   return (
-    <Card className="col-span-1 md:col-span-2">
+    <Card className="col-span-1 md:col-span-2 flex flex-col">
       <CardHeader>
         <CardTitle>Status Geral do Sistema</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 flex-grow">
         <div className="flex items-center justify-between">
           <Badge
             variant={getStatusVariant(status)}
@@ -86,6 +98,55 @@ export function SystemStatusCard() {
           ))}
         </div>
       </CardContent>
+      <CardFooter className="flex-wrap gap-2 justify-center">
+        <Tabs value={granularity} onValueChange={setGranularity} className="flex-shrink-0">
+          <TabsList>
+            <TabsTrigger value="12h">12h</TabsTrigger>
+            <TabsTrigger value="24h">24h</TabsTrigger>
+            <TabsTrigger value="7d">7d</TabsTrigger>
+            <TabsTrigger value="15d">15d</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              id="date"
+              variant={"outline"}
+              className={`w-[260px] justify-start text-left font-normal ${
+                !date && "text-muted-foreground"
+              }`}
+            >
+              <CalendarIcon className="mr-2 h-4 w-4" />
+              {date?.from ? (
+                date.to ? (
+                  <>
+                    {format(date.from, "LLL dd, y")} -{" "}
+                    {format(date.to, "LLL dd, y")}
+                  </>
+                ) : (
+                  format(date.from, "LLL dd, y")
+                )
+              ) : (
+                <span>Personalizado</span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="end">
+            <Calendar
+              initialFocus
+              mode="range"
+              defaultMonth={date?.from}
+              selected={date}
+              onSelect={setDate}
+              numberOfMonths={2}
+              disabled={(day) =>
+                (date?.from && !date.to && addDays(date.from, 180) < day) ||
+                (date?.from && !date.to && addDays(day, -180) > date.from) || false
+              }
+            />
+          </PopoverContent>
+        </Popover>
+      </CardFooter>
     </Card>
   );
 }
