@@ -1,6 +1,8 @@
 
 "use client";
 import React from "react";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { Header } from "@/components/header";
 import { SystemStatusCard } from "@/components/dashboard/system-status-card";
 import { RiskManagementCard } from "@/components/dashboard/risk-management-card";
@@ -17,6 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useDashboardState } from "@/hooks/use-dashboard-state";
 
@@ -55,6 +58,7 @@ export default function Home() {
   } = useDashboardState();
   
   const periodLabel = getPeriodLabel();
+  const isCustomRange = granularity === 'custom' && date?.from && date.to;
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -71,6 +75,13 @@ export default function Home() {
             onDateChange={handleDateChange}
             periodLabel={periodLabel}
           />
+          {isCustomRange && (
+              <div className="md:col-start-1 md:col-span-2 -mt-6 mb-2 flex justify-center">
+                  <Badge variant="outline" className="text-sm">
+                      {format(date.from!, "dd MMM, yyyy", { locale: ptBR })} — {format(date.to!, "dd MMM, yyyy", { locale: ptBR })}
+                  </Badge>
+              </div>
+          )}
           <RiskManagementCard />
           <AssetControlCard 
             assetData={assetData}
@@ -148,5 +159,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

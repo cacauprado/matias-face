@@ -157,14 +157,21 @@ export function useDashboardState() {
 
   const getPeriodLabel = () => {
     if (granularity !== "custom") {
-      return granularity;
+      return ""; // Return empty for presets
     }
     if (date?.from && date?.to) {
-      const days = differenceInDays(date.to, date.from) + 1;
-      return `${days}d`;
+      // Calculate days based on ceil((end - start) / ms_in_day)
+      const diffTime = Math.abs(date.to.getTime() - date.from.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      // Handle the case where the range is a single day
+      if (diffDays === 0) return "1d";
+
+      return `${diffDays}d`;
     }
-    return "custom";
+    return "custom"; // Fallback, though should be rare
   };
+  
 
   const handlePauseToggle = (checked: boolean) => {
     setIsPaused(checked);
@@ -335,6 +342,19 @@ export function useDashboardState() {
     }
   }
 
+  const onGranularityChange = (value: string) => {
+    setGranularity(value);
+    // If we switch back to a preset, clear the date range pill
+    if (value !== 'custom') {
+        setDate(undefined); 
+    } else {
+        // Default to today if switching to custom without a date set
+        if (!date?.from) {
+            setDate({ from: new Date(), to: new Date() });
+        }
+    }
+  }
+
   return {
     isPaused,
     status,
@@ -351,7 +371,7 @@ export function useDashboardState() {
     setDeleteAssetDialogOpen,
     setOpenPositionsWarningDialogOpen,
     handlePauseToggle,
-    onGranularityChange: setGranularity,
+    onGranularityChange,
     handleDateChange,
     onSwitchChange: handleSwitchChange,
     onInputChange: handleInputChange,
@@ -368,5 +388,3 @@ export function useDashboardState() {
     getPeriodLabel,
   };
 }
-
-    

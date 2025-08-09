@@ -67,10 +67,14 @@ export function SystemStatusCard({
     }
   };
 
+  const pnlLabel = `P&L Total${periodLabel ? ` (${periodLabel})` : ''}`;
+  const pfLabel = `Profit Factor${periodLabel ? ` (${periodLabel})` : ''}`;
+  const successRateLabel = `Taxa de Sucesso${periodLabel ? ` (${periodLabel})` : ''}`;
+
   const metrics = [
-    { label: `P&L Total (${periodLabel})`, value: "+$1,250.75", isPositive: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
-    { label: `Profit Factor (${periodLabel})`, value: "2.13", isPositive: null, tooltip: "Lucro Bruto / Perda Bruta. Um valor > 1 indica lucro." },
-    { label: `Taxa de Sucesso (${periodLabel})`, value: "68%", isPositive: null, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
+    { label: pnlLabel, value: "+$1,250.75", isPositive: true, tooltip: "Lucro e Perda total, incluindo todas as taxas e slippage." },
+    { label: pfLabel, value: "2.13", isPositive: null, tooltip: "Lucro Bruto / Perda Bruta. Um valor > 1 indica lucro." },
+    { label: successRateLabel, value: "68%", isPositive: null, tooltip: "Win Rate = (Número de Trades Vencedores / Número Total de Trades) * 100" },
   ];
   
   const performance = {
@@ -145,13 +149,13 @@ export function SystemStatusCard({
         <div className="grid grid-cols-3 gap-x-4 pt-2 text-xs">
           <div className="space-y-1">
             <span className="text-primary">Melhor resultado: <span className="font-code">{performance.bestPair.name}</span></span>
-            <div className={cn("font-code", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
+            <div className={cn("font-code font-semibold", getHighlightColor(performance.bestPair.pnl, performance.bestPair.percentage))}>
                 +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(2)}%)
             </div>
           </div>
           <div className="space-y-1">
             <span className="text-primary">Pior resultado: <span className="font-code">{performance.worstPair.name}</span></span>
-            <div className={cn("font-code", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
+            <div className={cn("font-code font-semibold", getHighlightColor(performance.worstPair.pnl, performance.worstPair.percentage))}>
                 ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(2)}%)
             </div>
           </div>
@@ -163,8 +167,8 @@ export function SystemStatusCard({
           </div>
         </div>
       </CardContent>
-      <CardFooter className="flex-wrap gap-2 justify-center">
-          <Tabs value={granularity} onValueChange={onGranularityChange}>
+      <CardFooter className="flex flex-col gap-2">
+          <Tabs value={granularity} onValueChange={onGranularityChange} className="w-full flex justify-center">
             <TabsList>
                 <TabsTrigger value="12h">12h</TabsTrigger>
                 <TabsTrigger value="24h">24h</TabsTrigger>
@@ -172,7 +176,7 @@ export function SystemStatusCard({
                 <TabsTrigger value="15d">15d</TabsTrigger>
                 <Popover>
                     <PopoverTrigger asChild>
-                        <TabsTrigger value="custom" className={cn(granularity === 'custom' && 'bg-background text-foreground shadow-sm')}>
+                         <TabsTrigger value="custom" className={cn(granularity === 'custom' && 'bg-accent text-accent-foreground shadow-sm')}>
                             <CalendarIcon className="h-4 w-4" />
                             <span className="sr-only">Personalizado</span>
                         </TabsTrigger>

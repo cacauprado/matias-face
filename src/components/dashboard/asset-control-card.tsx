@@ -58,6 +58,9 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
     }
   }
 
+  const plHeader = `P&L${periodLabel ? ` (${periodLabel})` : ''}`;
+  const tradesHeader = `Trades${periodLabel ? ` (${periodLabel})` : ''}`;
+
   return (
     <>
     <Card className="col-span-1 md:col-span-4">
@@ -75,13 +78,13 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
               <TableRow>
                 <TableHead>Par</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">P&L ({periodLabel})</TableHead>
-                <TableHead className="text-center">Trades ({periodLabel})</TableHead>
+                <TableHead className="text-right">{plHeader}</TableHead>
+                <TableHead className="text-center">{tradesHeader}</TableHead>
                 <TableHead className="text-center">Ativar/Pausar</TableHead>
                 <TableHead>Risco por Trade (%)</TableHead>
                 <TableHead>Máximo de Trades/Dia</TableHead>
                 <TableHead className="text-right">Exposição Atual</TableHead>
-                <TableHead className="text-right">Volume ({periodLabel})</TableHead>
+                <TableHead className="text-right">Volume (24h)</TableHead>
                 <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
