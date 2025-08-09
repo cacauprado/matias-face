@@ -117,7 +117,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                       type="number"
                       value={asset.risk}
                       onChange={(e) => onInputChange(asset.id, "risk", e.target.value)}
-                      className="w-24 font-code bg-background/50"
+                      className="w-20 font-code bg-background/50"
                       step="0.25"
                       min="0.25"
                       max="1.00"
@@ -130,7 +130,7 @@ export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onA
                       onChange={(e) =>
                         onInputChange(asset.id, "maxTrades", e.target.value)
                       }
-                      className="w-24 font-code bg-background/50"
+                      className="w-20 font-code bg-background/50"
                       step="1"
                       min="1"
                     />
