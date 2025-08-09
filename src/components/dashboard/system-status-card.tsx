@@ -137,19 +137,19 @@ export function SystemStatusCard({
           ))}
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-muted-foreground pt-2">
-            <div className="flex flex-col items-start">
+            <div className="grid gap-1">
                 <span>Melhor par: <span className="font-bold text-primary font-code">{performance.bestPair.name}</span></span>
-                <span className="font-bold text-success font-code self-end">
+                <span className="font-bold text-success font-code text-right">
                     +${performance.bestPair.pnl.toFixed(2)} (+{performance.bestPair.percentage.toFixed(1)}%)
                 </span>
             </div>
-             <div className="flex flex-col items-start">
+             <div className="grid gap-1">
                 <span>Pior par: <span className="font-bold text-secondary-foreground font-code">{performance.worstPair.name}</span></span>
-                 <span className="font-bold text-secondary-foreground font-code self-end">
+                 <span className="font-bold text-secondary-foreground font-code text-right">
                     ${performance.worstPair.pnl.toFixed(2)} ({performance.worstPair.percentage.toFixed(1)}%)
                 </span>
             </div>
-             <div className="col-span-2 flex justify-end items-center">
+             <div className="col-span-2 flex justify-end items-center pt-1">
                  <span>Total de Trades: <span className="font-bold font-code">{performance.totalTrades}</span></span>
             </div>
         </div>
