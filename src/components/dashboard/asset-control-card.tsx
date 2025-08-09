@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 
 interface Asset {
   id: string;
@@ -26,14 +28,19 @@ interface AssetControlCardProps {
   assetData: Asset[];
   onSwitchChange: (id: string, checked: boolean) => void;
   onInputChange: (id: string, field: "risk" | "maxTrades", value: string) => void;
+  onAddAsset: () => void;
 }
 
-export function AssetControlCard({ assetData, onSwitchChange, onInputChange }: AssetControlCardProps) {
+export function AssetControlCard({ assetData, onSwitchChange, onInputChange, onAddAsset }: AssetControlCardProps) {
 
   return (
     <Card className="col-span-1 md:col-span-4">
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Controle de Ativos</CardTitle>
+        <Button size="sm" onClick={onAddAsset}>
+          <Plus className="h-4 w-4 mr-2" />
+          Adicionar Par
+        </Button>
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">

@@ -154,6 +154,22 @@ export default function Home() {
       )
     );
   };
+  
+  const handleAddAsset = () => {
+    // This is a placeholder for a more complex implementation
+    // like opening a dialog to enter the new asset details.
+    const newId = `NEW/${Date.now()}`;
+    const newAsset = {
+      id: newId,
+      pair: "NOVO/PAR",
+      pl24h: 0,
+      tradesToday: 0,
+      active: true,
+      risk: 1.0,
+      maxTrades: 10,
+    };
+    setAssetData(prev => [...prev, newAsset]);
+  };
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -174,6 +190,7 @@ export default function Home() {
             assetData={assetData}
             onSwitchChange={handleSwitchChange}
             onInputChange={handleInputChange}
+            onAddAsset={handleAddAsset}
           />
           <TradeLogCard />
         </div>
